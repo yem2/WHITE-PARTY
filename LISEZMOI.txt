@@ -1,19 +1,23 @@
-WHITE PARTY - mise a jour de la page
+WHITE PARTY - code source complet du site (a mettre dans le depot GitHub "PARTI BLANC")
 
-Contenu :
-  index.html   nouvelle page (compte a rebours, animations, groupe WhatsApp, photos du staff)
-  staff/       9 photos optimisees (386 Ko au total, metadonnees retirees)
+Contenu (tout est dans le dossier src/, comme dans l'onglet Source de Vercel) :
+  src/index.html      nouvelle page : compte a rebours, animations, groupe WhatsApp, photos du staff
+  src/staff/          9 photos optimisees
+  src/liste.html      page privee des invites (/liste?k=VOTRE_CLE)  - copie exacte du site actuel
+  src/vercel.json     reglages et en-tetes de securite            - copie exacte
+  src/package.json    dependance @neondatabase/serverless         - copie exacte
+  src/api/rsvp.js     enregistrement des reponses                  - voir ci-dessous
 
-Installation :
-  1. Dans le dossier de votre projet (celui qui contient deja index.html, api/rsvp.js, vercel.json),
-     remplacez index.html et ajoutez le dossier staff/ a cote.
-     Ne touchez pas a api/rsvp.js : l'enregistrement des reponses reste identique.
-  2. Dans un terminal, depuis ce dossier :
-       npm i -g vercel
-       vercel link        (choisir le projet white-party-rsvp)
-       vercel --prod
+IMPORTANT - api/rsvp.js
+  Vercel ne m'a permis de lire que les deux premiers tiers de ce fichier (lecture de la liste privee,
+  securite, debut du POST). La fin (validation + enregistrement dans la table rsvps) a ete reconstruite
+  a partir de la structure reelle de votre base Neon (numero unique, une nouvelle reponse met a jour
+  l'ancienne). Elle a ete testee avec une base simulee, et la requete SQL a ete validee sur votre base.
+  Si vous voulez la version d'origine a l'identique : Vercel > projet > dernier deploiement > onglet
+  Source > api/rsvp.js, copiez-collez-la a la place de celle-ci.
 
-Reglages dans index.html :
-  - Date du compte a rebours : ligne  var EVENT=new Date("2026-12-24T00:00:00+01:00")
-    (24 decembre 2026 a minuit, heure du Cameroun. Changez l'heure si la soiree commence plus tard.)
-  - Lien WhatsApp : deux liens "chat.whatsapp.com" (bloc du bas + ecran de confirmation).
+Mise en place sur GitHub :
+  1. Depot yem2/PARTI BLANC > Add file > Upload files > envoyez le dossier src (avec tout son contenu).
+  2. Commit changes. Vercel redeploie automatiquement.
+  Dans Vercel > Settings > General, "Root Directory" doit etre "src". S'il est vide, mettez les fichiers
+  directement a la racine du depot (sans dossier src).
