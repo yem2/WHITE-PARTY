@@ -1,0 +1,19 @@
+WHITE PARTY - mise a jour de la page
+
+Contenu :
+  index.html   nouvelle page (compte a rebours, animations, groupe WhatsApp, photos du staff)
+  staff/       9 photos optimisees (386 Ko au total, metadonnees retirees)
+
+Installation :
+  1. Dans le dossier de votre projet (celui qui contient deja index.html, api/rsvp.js, vercel.json),
+     remplacez index.html et ajoutez le dossier staff/ a cote.
+     Ne touchez pas a api/rsvp.js : l'enregistrement des reponses reste identique.
+  2. Dans un terminal, depuis ce dossier :
+       npm i -g vercel
+       vercel link        (choisir le projet white-party-rsvp)
+       vercel --prod
+
+Reglages dans index.html :
+  - Date du compte a rebours : ligne  var EVENT=new Date("2026-12-24T00:00:00+01:00")
+    (24 decembre 2026 a minuit, heure du Cameroun. Changez l'heure si la soiree commence plus tard.)
+  - Lien WhatsApp : deux liens "chat.whatsapp.com" (bloc du bas + ecran de confirmation).
