@@ -22,7 +22,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-sys
 .bl.a{width:130px;height:130px;left:-48px;top:40px}.bl.b{width:90px;height:90px;left:-30px;top:200px}.bl.c{width:150px;height:150px;right:-60px;top:330px}.bl.d{width:100px;height:100px;right:-34px;top:520px}.bl.e{width:120px;height:120px;left:-44px;bottom:80px}
 .spk{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .spk i{position:absolute;width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;filter:drop-shadow(0 0 3px rgba(90,100,120,.7))}
-.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 18px 40px;text-align:center}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 18px 96px;text-align:center}
 .pres{display:flex;align-items:center;gap:12px;justify-content:center;font-size:.78rem;letter-spacing:.34em;font-weight:700;text-transform:uppercase;color:#2a2e38}
 .pres:before,.pres:after{content:"";height:1px;flex:1;background:#2a2e38;opacity:.5}
 .crown{width:84px;height:auto;margin:14px auto -6px;display:block;filter:drop-shadow(0 3px 4px rgba(60,70,90,.35))}
@@ -51,6 +51,10 @@ h1{margin:0;line-height:.9}
 .tk div{border-radius:18px;background:#15171c;color:#fff;padding:10px 8px 8px;box-shadow:0 8px 18px rgba(20,25,35,.35)}
 .tk small{display:block;font-weight:800;letter-spacing:.06em;font-size:.82rem}.tk strong{display:block;font-size:1.05rem;letter-spacing:.04em}
 .tk em{display:block;margin-top:8px;font-style:normal;border-radius:12px;background:var(--silver);color:#14161b;padding:8px 4px;font-weight:900;font-size:1.35rem}.tk em span{font-size:.8rem;font-weight:700}
+.tk .av{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.74rem;font-weight:800;letter-spacing:.01em;text-align:center;line-height:1.25}
+.tk .av:before{content:"";width:8px;height:8px;border-radius:50%;background:#34d399;flex:none}
+.tk .av.low{background:rgba(251,191,36,.2)}.tk .av.low:before{background:#fbbf24}
+.tk .av.out{background:#b42318}.tk .av.out:before{background:#fff}
 .prog{display:inline-block;margin:2px 0 8px;background:#15171c;color:#fff;border-radius:999px;padding:7px 22px;font-weight:800;letter-spacing:.14em;font-size:.85rem}
 .ul{list-style:none;margin:0 auto 16px;padding:0;max-width:260px;text-align:left}
 .ul li{padding:3px 0 3px 30px;position:relative;font-weight:600}.ul li:before{content:"✓";position:absolute;left:0;top:3px;width:21px;height:21px;border-radius:50%;border:1.5px solid #15171c;display:grid;place-items:center;font-size:.8rem;font-weight:900}
@@ -85,6 +89,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(17,19,24,.22);bor
 .seg input:checked+label{background:#15171c;color:#fff;border-color:#15171c}
 .seg input:focus-visible+label{outline:3px solid rgba(17,19,24,.3);outline-offset:2px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:440px){.row2{grid-template-columns:1fr}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 button.go{width:100%;margin-top:20px;font:inherit;font-weight:900;font-size:1.05rem;letter-spacing:.03em;color:#fff;background:#15171c;border:0;border-radius:14px;padding:16px;min-height:54px;cursor:pointer;box-shadow:0 8px 18px rgba(20,25,35,.35)}
 button.go:disabled{opacity:.6;cursor:progress}
@@ -105,6 +110,16 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
 
 .foot{margin-top:24px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#2a2e38;font-weight:700}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* Musique d'ambiance */
+.mus{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:#15171c;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 8px 18px rgba(20,25,35,.4)}
+.mus:focus-visible{outline:3px solid rgba(17,19,24,.5);outline-offset:3px}
+.mus .eq{display:flex;gap:3px;align-items:flex-end;height:20px}
+.mus .eq i{display:block;width:4px;height:8px;border-radius:2px;background:#fff}
+.mus .eq i:nth-child(2){height:14px}.mus .eq i:nth-child(3){height:10px}
+.mus.off .eq{opacity:.55}
+.mus.off:after{content:"";position:absolute;width:34px;height:3px;border-radius:2px;background:#fff;transform:rotate(-45deg);box-shadow:0 0 0 2px #15171c}
+.mushint{position:fixed;right:78px;bottom:calc(25px + env(safe-area-inset-bottom));z-index:50;max-width:calc(100vw - 104px);padding:9px 14px;border-radius:999px;background:#15171c;color:#fff;font-size:.82rem;font-weight:700;box-shadow:0 8px 18px rgba(20,25,35,.4)}
 
 /* Confettis (après confirmation) */
 .cf{position:fixed;top:-16px;z-index:60;pointer-events:none;width:8px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #8d94a3}
@@ -129,6 +144,11 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
   @keyframes tick{0%{transform:translateY(-8px);opacity:.25}100%{transform:none;opacity:1}}
   .wabtn:before{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:0 0 0 0 rgba(37,211,102,.7);animation:ring 2.2s ease-out infinite}
   @keyframes ring{0%{box-shadow:0 0 0 0 rgba(37,211,102,.65)}80%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+  .mus.on .eq i{animation:eq .9s ease-in-out infinite}
+  .mus.on .eq i:nth-child(2){animation-delay:-.3s}.mus.on .eq i:nth-child(3){animation-delay:-.6s}
+  @keyframes eq{0%,100%{height:5px}50%{height:20px}}
+  .mushint{animation:hint 1.6s ease-in-out infinite}
+  @keyframes hint{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
   .cf{animation:cf var(--t) cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes cf{to{transform:translate3d(var(--x),108vh,0) rotate(var(--rot))}}
   .card{animation:up .5s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -163,7 +183,7 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
 
   <p class="must">Rendez-vous à ne pas manquer !</p>
 
-  <div class="tk"><div class="rv"><small>TICKET</small><strong>FILLE</strong><em>5 000 <span>FCFA</span></em></div><div class="rv" style="--d:.12s"><small>TICKET</small><strong>GARÇON</strong><em>10 000 <span>FCFA</span></em></div></div>
+  <div class="tk"><div class="rv"><small>TICKET</small><strong>FILLE</strong><em>5 000 <span>FCFA</span></em><b class="av hide" id="avFille" role="status"></b></div><div class="rv" style="--d:.12s"><small>TICKET</small><strong>GARÇON</strong><em>10 000 <span>FCFA</span></em><b class="av hide" id="avGarcon" role="status"></b></div></div>
 
   <div class="prog">AU PROGRAMME :</div>
   <ul class="ul"><li class="rv">Ambiance de folie</li><li class="rv" style="--d:.1s">Musique non-stop</li><li class="rv" style="--d:.2s">Rencontres &amp; Fun</li><li class="rv" style="--d:.3s">Et bien plus encore…</li></ul>
@@ -237,6 +257,10 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
   <div class="foot">White Party · 24 décembre · Soyez au rendez-vous !</div>
 </main>
 
+<audio id="bgm" src="audio/melo.mp3" loop preload="auto"></audio>
+<button class="mus hide" id="mus" type="button" aria-pressed="false" aria-label="Activer la musique"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<div class="mushint hide" id="musHint" role="status">♫ Touchez l’écran pour lancer la musique</div>
+
 <dialog id="lb" aria-label="Photo du staff agrandie"><button class="x" type="button" aria-label="Fermer">✕</button><img alt=""></dialog>
 
 <script>
@@ -305,14 +329,82 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
 </script>
 
 <script>
-/* ---- Formulaire de confirmation (logique d'origine, inchangée) ---- */
+/* ---- Musique d'ambiance : démarre dès l'arrivée ; si le navigateur bloque le son, dès le premier toucher ---- */
 (function(){
   "use strict";
   var $=function(i){return document.getElementById(i)};
-  var g=$("guests");for(var i=1;i<=10;i++){var o=document.createElement("option");o.value=i;o.textContent=i===1?"1 (moi seul)":String(i);g.appendChild(o);}
+  var a=$("bgm"),btn=$("mus"),hint=$("musHint"),wantOn=true,usable=false,gestureAt=0;
+  try{wantOn=localStorage.getItem("wp_music")!=="off"}catch(e){}
+  a.volume=.7;
+  function ui(on){btn.classList.toggle("on",on);btn.classList.toggle("off",!on);btn.setAttribute("aria-pressed",on?"true":"false");btn.setAttribute("aria-label",on?"Couper la musique":"Activer la musique");}
+  function save(v){try{localStorage.setItem("wp_music",v?"on":"off")}catch(e){}}
+  var EV=["pointerdown","touchend","click","keydown"];
+  function disarm(){EV.forEach(function(e){document.removeEventListener(e,gesture,true)});}
+  function arm(){EV.forEach(function(e){document.addEventListener(e,gesture,true)});}
+  function gesture(){gestureAt=Date.now();disarm();if(wantOn)start();}
+  function start(){
+    var p=a.play();
+    if(p&&p.then){p.then(function(){ui(true);hint.classList.add("hide");disarm();}).catch(function(){ui(false);if(wantOn){hint.classList.remove("hide");arm();}});}
+  }
+  a.addEventListener("canplay",function(){
+    if(usable)return;usable=true;btn.classList.remove("hide");ui(false);
+    if(wantOn)start();
+  });
+  a.addEventListener("error",function(){usable=false;btn.classList.add("hide");hint.classList.add("hide");disarm();});
+  btn.addEventListener("click",function(){
+    if(Date.now()-gestureAt<500)return; // le toucher qui vient de lancer la musique ne doit pas la couper aussitôt
+    hint.classList.add("hide");
+    if(a.paused){wantOn=true;save(true);disarm();start();}else{a.pause();wantOn=false;save(false);ui(false);}
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(!usable)return;
+    if(document.hidden){a.pause();}else if(wantOn){a.play().then(function(){ui(true)}).catch(function(){});}
+  });
+})();
+</script>
+
+<script>
+/* ---- Formulaire de confirmation + disponibilité des tickets ---- */
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i)};
+  var g=$("guests"),STOCK={};
+  function buildGuests(max){
+    var keep=parseInt(g.value,10)||1;g.textContent="";max=Math.max(1,Math.min(10,max));
+    for(var i=1;i<=max;i++){var o=document.createElement("option");o.value=i;o.textContent=i===1?"1 (moi seul)":String(i);g.appendChild(o);}
+    g.value=String(Math.min(keep,max));
+  }
+  buildGuests(10);
   var more=$("more");
   function sync(){var y=$("yes").checked;more.classList.toggle("hide",!y);$("go").textContent=y?"Confirmer ma présence":"Envoyer ma réponse";}
   $("yes").addEventListener("change",sync);$("no").addEventListener("change",sync);sync();
+
+  // Disponibilité des tickets (stock réglé par l'organisateur sur la page /liste)
+  var LBL={fille:"Fille · 5 000 FCFA",garcon:"Garçon · 10 000 FCFA"};
+  function badge(id,t){
+    var el=$(id);if(!t){el.className="av hide";return;}
+    if(t.soldOut){el.textContent="Épuisé";el.className="av out";}
+    else if(t.available===null||t.available===undefined){el.textContent="Disponible";el.className="av";}
+    else if(t.available<=3){el.textContent="Plus que "+t.available+" ticket"+(t.available>1?"s":"")+" !";el.className="av low";}
+    else{el.textContent=t.available+" tickets disponibles";el.className="av";}
+  }
+  function paint(){
+    badge("avFille",STOCK.fille);badge("avGarcon",STOCK.garcon);
+    var sel=$("ticket");
+    Array.prototype.forEach.call(sel.options,function(op){
+      if(!op.value)return;var out=!!(STOCK[op.value]&&STOCK[op.value].soldOut);
+      op.disabled=out;op.textContent=LBL[op.value]+(out?" — épuisé":"");
+    });
+    if(sel.value&&STOCK[sel.value]&&STOCK[sel.value].soldOut)sel.value="";
+    var t=STOCK[sel.value];buildGuests(t&&typeof t.available==="number"?t.available:10);
+  }
+  function loadStock(){
+    fetch("/api/rsvp?stock=1",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+      (j.tickets||[]).forEach(function(t){STOCK[t.ticket]=t});paint();
+    }).catch(function(){});
+  }
+  $("ticket").addEventListener("change",paint);
+  loadStock();setInterval(function(){if(!document.hidden)loadStock();},45000);
   try{var s=JSON.parse(localStorage.getItem("wp_last")||"null");if(s){$("name").value=s.name||"";$("phone").value=s.phone||"";}}catch(e){}
   function show(ok,data){
     $("formBox").classList.toggle("hide",ok);$("okBox").classList.toggle("hide",!ok);
@@ -343,7 +435,8 @@ button.ghost{font:inherit;font-weight:700;background:none;border:1.5px solid var
     fetch("/api/rsvp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})
       .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j:j}})})
       .then(function(x){
-        if(!x.ok){err.textContent=(x.j&&x.j.error)||"Une erreur est survenue, réessayez.";return;}
+        if(!x.ok){err.textContent=(x.j&&x.j.error)||"Une erreur est survenue, réessayez.";if(x.j&&x.j.available!==undefined)loadStock();return;}
+        loadStock();
         try{localStorage.setItem("wp_last",JSON.stringify({name:d.name,phone:d.phone}));}catch(e){}
         show(true,{name:d.name,status:d.status,guests:parseInt(d.guests,10)||1});
         window.scrollTo({top:$("card").offsetTop-10,behavior:"smooth"});

@@ -1,23 +1,27 @@
-WHITE PARTY - code source complet du site (a mettre dans le depot GitHub "PARTI BLANC")
+WHITE PARTY - code source complet (depot GitHub "PARTI BLANC")
 
-Contenu (tout est dans le dossier src/, comme dans l'onglet Source de Vercel) :
-  src/index.html      nouvelle page : compte a rebours, animations, groupe WhatsApp, photos du staff
-  src/staff/          9 photos optimisees
-  src/liste.html      page privee des invites (/liste?k=VOTRE_CLE)  - copie exacte du site actuel
-  src/vercel.json     reglages et en-tetes de securite            - copie exacte
-  src/package.json    dependance @neondatabase/serverless         - copie exacte
-  src/api/rsvp.js     enregistrement des reponses                  - voir ci-dessous
+Tout le site est dans le dossier src/ (comme dans l'onglet Source de Vercel).
+  src/index.html     page publique : compte a rebours, animations, WhatsApp, staff, stock de tickets, musique
+  src/liste.html     page ADMIN : invites presents/absents + gestion du stock de tickets
+  src/api/rsvp.js    enregistrement des reponses, stock, anti-survente
+  src/staff/         9 photos
+  src/audio/         <- mettre melo.mp3 ici (voir LISEZMOI.txt dans ce dossier)
+  db/tickets.sql     table du stock (deja creee dans votre base Neon, rien a executer)
 
-IMPORTANT - api/rsvp.js
-  Vercel ne m'a permis de lire que les deux premiers tiers de ce fichier (lecture de la liste privee,
-  securite, debut du POST). La fin (validation + enregistrement dans la table rsvps) a ete reconstruite
-  a partir de la structure reelle de votre base Neon (numero unique, une nouvelle reponse met a jour
-  l'ancienne). Elle a ete testee avec une base simulee, et la requete SQL a ete validee sur votre base.
-  Si vous voulez la version d'origine a l'identique : Vercel > projet > dernier deploiement > onglet
-  Source > api/rsvp.js, copiez-collez-la a la place de celle-ci.
+ADMIN
+  Adresse : https://white-party-rsvp.vercel.app/liste?k=VOTRE_CLE_ADMIN   (la cle = variable ADMIN_KEY dans Vercel)
+  - onglets Tous / Presents / Absents, recherche, export CSV
+  - section "Tickets disponibles" : saisissez le nombre total de tickets par type puis Enregistrer
+    (champ vide = illimite). Le site public affiche alors "N tickets disponibles", "Plus que N tickets !"
+    ou "Epuise", et bloque la reservation au-dela du stock.
 
-Mise en place sur GitHub :
-  1. Depot yem2/PARTI BLANC > Add file > Upload files > envoyez le dossier src (avec tout son contenu).
-  2. Commit changes. Vercel redeploie automatiquement.
-  Dans Vercel > Settings > General, "Root Directory" doit etre "src". S'il est vide, mettez les fichiers
-  directement a la racine du depot (sans dossier src).
+MUSIQUE
+  Le son demarre des l'arrivee sur le site. Les navigateurs (iPhone et Android surtout) interdisent le son
+  automatique sans geste de la personne : dans ce cas la musique demarre au premier toucher de l'ecran
+  (une bulle l'indique) et un bouton rond permet de la couper/relancer.
+
+api/rsvp.js : la fin du fichier d'origine n'etait pas lisible via Vercel ; elle a ete reconstruite
+et testee (voir messages precedents). Comparez avec Vercel > Source si vous voulez l'original.
+
+Mise en place : GitHub > depot > Add file > Upload files > envoyez le dossier src > Commit changes.
+Vercel > Settings > General > Root Directory doit etre "src".
