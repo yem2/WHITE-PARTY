@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · White Party</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e9ebf1">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{--ink:#111318;--mut:#5b6170;--line:#cfd3dd;--ok:#157347;--warn:#b25e00;--bad:#b3261e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;background:radial-gradient(1200px 600px at 20% -10%,#fff 0,transparent 60%),linear-gradient(180deg,#f6f7fa 0%,#dde0e8 100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 48px}
+.hide{display:none!important}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1.05rem;margin:0 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top img{width:84px;height:auto;display:block}
+button,input,select{font:inherit}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:800;cursor:pointer;background:#15171c;color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:8px 12px;min-height:40px;font-size:.9rem}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(17,19,24,.3);outline-offset:2px}
+.card{background:#fff;border:1px solid #e6e8ee;border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(50,60,80,.16)}
+input[type=password],input[type=search],select{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px}
+label{display:block;font-weight:700;margin:0 0 6px}
+.err{color:var(--bad);font-weight:700;min-height:1.3em;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.st{background:#15171c;color:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 8px 18px rgba(20,25,35,.28)}
+.st small{display:block;color:#c9cdd8;font-weight:700;font-size:.78rem}
+.st b{display:block;font-size:1.45rem;line-height:1.15;margin-top:2px}
+.st.wide{grid-column:1/-1}
+.tools{display:grid;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#15171c;color:#fff;border-color:#15171c}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.row{background:#fff;border:1px solid #e6e8ee;border-radius:16px;padding:14px;box-shadow:0 6px 16px rgba(50,60,80,.12)}
+.row.off{opacity:.7}
+.rh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-weight:900;font-size:1.05rem;word-break:break-word}
+.ph{color:var(--mut);font-size:.92rem}
+.badge{flex:none;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;background:#eef0f5}
+.badge.yes{background:#e3f4ea;color:var(--ok)}.badge.cancelled,.badge.no{background:#fbe7e5;color:var(--bad)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;color:var(--mut);font-size:.92rem}
+.meta b{color:var(--ink)}
+.note{margin:6px 0;padding:8px 10px;background:#f4f5f8;border-radius:10px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.paid{background:#e3f4ea;color:var(--ok);border:1.5px solid #b9e0c9}
+.unpaid{background:#fff7e6;color:var(--warn);border:1.5px solid #f3d9a4}
+.empty{text-align:center;color:var(--mut);padding:26px 8px}
+.set{margin-top:16px;font-size:.92rem;color:var(--mut)}
+.set b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15171c;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:9}
+a.wa{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <img src="../logo.png" alt="White Party" width="900" height="631">
+    <div id="who" class="hide"><button class="btn ghost sm" id="logout" type="button">Se déconnecter</button></div>
+  </div>
+
+  <section id="login" class="card hide" aria-labelledby="lt">
+    <h2 id="lt">Espace organisateurs</h2>
+    <form id="lf">
+      <label for="pw">Mot de passe</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p class="err" id="le" role="alert"></p>
+      <button class="btn" id="lb" type="submit" style="width:100%">Se connecter</button>
+    </form>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Rechercher un nom ou un numéro" aria-label="Rechercher">
+      <div class="chips" id="chips" role="group" aria-label="Filtres"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" id="refresh" type="button">Actualiser</button>
+        <button class="btn ghost sm" id="csv" type="button">Exporter en CSV</button>
+      </div>
+    </div>
+    <p class="err" id="ae" role="alert"></p>
+    <ul class="list" id="list"></ul>
+    <div class="card set hide" id="set"></div>
+  </section>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var rows=[],settings=null,stock=[],filter="all",busy={};
+var PF=5000,PG=10000;
+
+function api(a,method,body){
+  return fetch("/api/admin?a="+a,{method:method||"GET",credentials:"same-origin",
+    headers:{"Content-Type":"application/json","X-Admin":"1"},body:body?JSON.stringify(body):undefined})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+    if(!r.ok){var e=new Error(j.error||"Erreur");e.status=r.status;throw e;} return j;});});
+}
+function toast(t){var el=$("toast");el.textContent=t;el.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.add("hide")},2200);}
+function fcfa(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
+function amount(r){return r.qty_fille*PF+r.qty_garcon*PG;}
+function when(s){try{return new Date(s).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+var LBL={yes:"Présent(e)",no:"Absent(e)",cancelled:"Annulé"};
+
+function show(which){
+  $("login").classList.toggle("hide",which!=="login");
+  $("app").classList.toggle("hide",which!=="app");
+  $("who").classList.toggle("hide",which!=="app");
+  if(which==="login")setTimeout(function(){$("pw").focus()},50);
+}
+
+function load(){
+  $("ae").textContent="";
+  return api("list").then(function(j){
+    rows=j.rows||[];settings=j.settings||null;stock=j.stock||[];
+    if(settings){PF=settings.price_fille||PF;PG=settings.price_garcon||PG;}
+    else if(stock.length){stock.forEach(function(s){if(s.ticket==="fille"&&s.price)PF=s.price;if(s.ticket==="garcon"&&s.price)PG=s.price;});}
+    show("app");render();
+  }).catch(function(e){
+    if(e.status===401){show("login");}
+    else{show("app");$("ae").textContent=e.message;}
+  });
+}
+
+function stats(){
+  var yes=rows.filter(function(r){return r.status==="yes"});
+  var f=0,g=0,exp=0,got=0,tpaid=0;
+  yes.forEach(function(r){f+=r.qty_fille;g+=r.qty_garcon;var a=amount(r);exp+=a;if(r.paid){got+=a;tpaid++;}});
+  var items=[["Réservations",yes.length],["Tickets vendus",f+g+" ("+f+" F · "+g+" G)"],
+    ["Encaissé",fcfa(got)],["Reste à encaisser",fcfa(exp-got)]];
+  var box=$("stats");box.textContent="";
+  items.forEach(function(it){
+    var d=document.createElement("div");d.className="st";
+    var s=document.createElement("small");s.textContent=it[0];
+    var b=document.createElement("b");b.textContent=it[1];
+    d.appendChild(s);d.appendChild(b);box.appendChild(d);
+  });
+  var w=document.createElement("div");w.className="st wide";
+  var s2=document.createElement("small");s2.textContent="Total attendu";
+  var b2=document.createElement("b");b2.textContent=fcfa(exp);
+  w.appendChild(s2);w.appendChild(b2);box.appendChild(w);
+}
+
+var FILTERS=[["all","Tous"],["yes","Présents"],["due","À encaisser"],["paid","Payés"],["out","Absents / annulés"]];
+function chips(){
+  var c=$("chips");c.textContent="";
+  FILTERS.forEach(function(f){
+    var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=f[1];
+    b.setAttribute("aria-pressed",filter===f[0]?"true":"false");
+    b.addEventListener("click",function(){filter=f[0];chips();list();});
+    c.appendChild(b);
+  });
+}
+function visible(){
+  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,"");
+  return rows.filter(function(r){
+    if(filter==="yes"&&r.status!=="yes")return false;
+    if(filter==="due"&&!(r.status==="yes"&&!r.paid))return false;
+    if(filter==="paid"&&!(r.status==="yes"&&r.paid))return false;
+    if(filter==="out"&&r.status==="yes")return false;
+    if(q){var hit=r.name.toLowerCase().indexOf(q)>-1||(qd&&r.phone.replace(/\D/g,"").indexOf(qd)>-1);if(!hit)return false;}
+    return true;
+  });
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+
+function list(){
+  var ul=$("list");ul.textContent="";
+  var v=visible();
+  if(!v.length){var li=el("li","empty",rows.length?"Aucun résultat pour ce filtre.":"Aucune réponse pour le moment.");ul.appendChild(li);return;}
+  v.forEach(function(r){
+    var li=el("li","row"+(r.status==="yes"?"":" off"));
+    var h=el("div","rh");
+    var left=el("div");left.appendChild(el("div","nm",r.name));left.appendChild(el("div","ph",r.phone));
+    h.appendChild(left);h.appendChild(el("span","badge "+r.status,LBL[r.status]||r.status));
+    li.appendChild(h);
+    var m=el("div","meta");
+    if(r.status==="yes"){
+      var t=el("span");t.appendChild(document.createTextNode("Tickets : "));t.appendChild(el("b",null,r.qty_fille+" fille · "+r.qty_garcon+" garçon"));m.appendChild(t);
+      var a=el("span");a.appendChild(document.createTextNode("Montant : "));a.appendChild(el("b",null,fcfa(amount(r))));m.appendChild(a);
+    }
+    m.appendChild(el("span",null,"Reçu le "+when(r.created_at)));
+    li.appendChild(m);
+    if(r.note)li.appendChild(el("div","note",r.note));
+    var acts=el("div","acts");
+    if(r.status==="yes"){
+      var pb=el("button","btn sm "+(r.paid?"paid":"unpaid"),r.paid?"✓ Payé":"En attente de paiement");
+      pb.type="button";pb.disabled=!!busy[r.id];
+      pb.addEventListener("click",function(){
+        var next=!r.paid;
+        if(!next&&!confirm("Remettre "+r.name+" en « en attente de paiement » ?"))return;
+        mutate("paid",{id:r.id,paid:next},next?"Paiement enregistré":"Paiement retiré");
+      });
+      acts.appendChild(pb);
+    }
+    var digits=r.phone.replace(/\D/g,"");
+    if(digits.length>=8){
+      var wa=el("a","btn ghost sm","WhatsApp");wa.className="btn ghost sm wa";
+      wa.href="https://wa.me/"+digits;wa.target="_blank";wa.rel="noopener noreferrer";acts.appendChild(wa);
+    }
+    var sb;
+    if(r.status==="yes"){
+      sb=el("button","btn ghost sm","Annuler la réservation");sb.type="button";sb.disabled=!!busy[r.id];
+      sb.addEventListener("click",function(){
+        if(confirm("Annuler la réservation de "+r.name+" ? Ses tickets seront libérés."))mutate("status",{id:r.id,status:"cancelled"},"Réservation annulée");
+      });
+    }else{
+      sb=el("button","btn ghost sm","Rétablir (présent)");sb.type="button";sb.disabled=!!busy[r.id];
+      sb.addEventListener("click",function(){
+        if(confirm("Rétablir la réservation de "+r.name+" ? Vérifiez qu'il reste des places."))mutate("status",{id:r.id,status:"yes"},"Réservation rétablie");
+      });
+    }
+    acts.appendChild(sb);
+    li.appendChild(acts);
+    ul.appendChild(li);
+  });
+}
+function mutate(a,body,okMsg){
+  busy[body.id]=true;list();
+  api(a,"POST",body).then(function(j){
+    for(var i=0;i<rows.length;i++)if(rows[i].id===j.row.id){rows[i]=j.row;break;}
+    toast(okMsg);
+  }).catch(function(e){
+    if(e.status===401){show("login");return;}
+    toast(e.message||"Échec");
+  }).then(function(){delete busy[body.id];stats();list();});
+}
+
+function settingsBox(){
+  var b=$("set");b.textContent="";
+  if(!settings&&!stock.length){b.classList.add("hide");return;}
+  b.classList.remove("hide");
+  b.appendChild(el("h2",null,"Réglages actuels (lecture seule)"));
+  var lines=[];
+  if(settings){
+    lines.push("Réservations : "+(settings.open?"ouvertes":"fermées"));
+    lines.push("Places : "+settings.places_fille+" fille · "+settings.places_garcon+" garçon · capacité "+settings.capacity);
+    lines.push("Prix : "+fcfa(settings.price_fille)+" (fille) · "+fcfa(settings.price_garcon)+" (garçon)");
+  }
+  stock.forEach(function(s){lines.push("Stock "+s.ticket+" : "+(s.total===null?"illimité":s.total)+" · "+fcfa(s.price));});
+  lines.forEach(function(t){b.appendChild(el("div",null,t));});
+}
+function render(){stats();chips();list();settingsBox();}
+
+function csv(){
+  function cell(v){
+    v=String(v==null?"":v);
+    if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+    return '"'+v.replace(/"/g,'""')+'"';
+  }
+  var head=["Nom","Téléphone","Statut","Tickets fille","Tickets garçon","Montant (FCFA)","Payé","Message","Reçu le"];
+  var out=[head.map(cell).join(";")];
+  visible().forEach(function(r){
+    out.push([r.name,r.phone,LBL[r.status]||r.status,r.qty_fille,r.qty_garcon,r.status==="yes"?amount(r):0,r.paid?"Oui":"Non",r.note,r.created_at||""].map(cell).join(";"));
+  });
+  var blob=new Blob(["\uFEFF"+out.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="white-party-reservations.csv";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+
+$("lf").addEventListener("submit",function(e){
+  e.preventDefault();$("le").textContent="";$("lb").disabled=true;
+  api("login","POST",{password:$("pw").value}).then(function(){$("pw").value="";return load();})
+  .catch(function(er){$("le").textContent=er.message||"Échec de connexion";})
+  .then(function(){$("lb").disabled=false;});
+});
+$("logout").addEventListener("click",function(){api("logout","POST",{}).catch(function(){}).then(function(){rows=[];show("login");});});
+$("refresh").addEventListener("click",function(){load().then(function(){toast("Liste actualisée");});});
+$("csv").addEventListener("click",csv);
+$("q").addEventListener("input",list);
+
+api("me").then(load).catch(function(e){
+  if(e.status===503){show("login");$("le").textContent=e.message;$("lb").disabled=true;}
+  else show("login");
+});
+})();
+</script>
+</body>
+</html>
