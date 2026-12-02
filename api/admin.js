@@ -5,7 +5,7 @@
  *   ADMIN_PASSWORD (obligatoire)  mot de passe de l'espace admin
  *   ADMIN_SECRET   (facultatif)   clé de signature des sessions (sinon dérivée du mot de passe)
  *   DATABASE_URL   (déjà présente) chaîne de connexion Neon
- * Aucune dépendance npm : la base est jointe par l'API HTTP de Neon.
+ * Aucune dépendance npm (voir _db.js).
  */
 const crypto = require('crypto');
 
@@ -59,30 +59,7 @@ function readBody(req) {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   return b && typeof b === 'object' ? b : {};
 }
-const toBool = (v) => v === true || v === 't' || v === 'true';
-const toInt = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
-
-/* Requête SQL via l'API HTTP de Neon, sans dépendance. */
-async function sql(query, params) {
-  const cs = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DATABASE_URL_UNPOOLED;
-  if (!cs) throw new Error('DB_ENV');
-  const host = new URL(cs).hostname;
-  const r = await fetch('https://' + host + '/sql', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Neon-Connection-String': cs,
-      'Neon-Raw-Text-Output': 'true',
-      'Neon-Array-Mode': 'true'
-    },
-    body: JSON.stringify({ query, params: (params || []).map((v) => (v === null ? null : String(v))) })
-  });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j) throw new Error('DB_HTTP_' + r.status);
-  const names = (j.fields || []).map((f) => f.name);
-  return (j.rows || []).map((row) =>
-    Array.isArray(row) ? Object.fromEntries(row.map((v, i) => [names[i], v])) : row);
-}
+const { sql, toBool, toInt, readInfo } = require('./_db');
 
 function cleanRow(r) {
   return {
@@ -141,20 +118,30 @@ module.exports = async function handler(req, res) {
     if (a === 'list') {
       if (req.method !== 'GET') return send(res, 405, { error: 'Méthode non autorisée' });
       const rows = (await sql('SELECT ' + COLS + ' FROM rsvps ORDER BY created_at DESC LIMIT 2000')).map(cleanRow);
-      let settings = null, stock = [];
-      try {
-        const s = await sql('SELECT places_fille, places_garcon, capacity, open, price_fille, price_garcon FROM event_settings WHERE id = 1');
-        if (s[0]) settings = {
-          places_fille: toInt(s[0].places_fille), places_garcon: toInt(s[0].places_garcon),
-          capacity: toInt(s[0].capacity), open: toBool(s[0].open),
-          price_fille: toInt(s[0].price_fille), price_garcon: toInt(s[0].price_garcon)
-        };
-      } catch (e) { /* réglages facultatifs */ }
-      try {
-        stock = (await sql('SELECT ticket, price, total FROM ticket_stock ORDER BY ticket'))
-          .map((r) => ({ ticket: String(r.ticket), price: toInt(r.price), total: r.total === null || r.total === undefined ? null : toInt(r.total) }));
-      } catch (e) { /* facultatif */ }
-      return send(res, 200, { rows, settings, stock });
+      const info = await readInfo();
+      const settings = info.configured || info.places_fille !== undefined ? {
+        places_fille: info.places_fille || 0, places_garcon: info.places_garcon || 0, capacity: info.capacity || 0,
+        open: info.open, price_fille: info.price_fille, price_garcon: info.price_garcon,
+        left_fille: info.left_fille, left_garcon: info.left_garcon, left_total: info.left_total
+      } : null;
+      return send(res, 200, { rows, settings });
+    }
+
+    /* ---- Réglages de l'événement (places, capacité, prix, ouverture) ---- */
+    if (a === 'settings') {
+      if (req.method !== 'POST' || req.headers['x-admin'] !== '1') return send(res, 400, { error: 'Requête invalide' });
+      const b = readBody(req);
+      const int = (v, max) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= max ? n : null; };
+      const pf = int(b.places_fille, 100000), pg = int(b.places_garcon, 100000), cap = int(b.capacity, 100000);
+      const prf = int(b.price_fille, 10000000), prg = int(b.price_garcon, 10000000);
+      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean') {
+        return send(res, 400, { error: 'Valeurs invalides : entiers positifs uniquement.' });
+      }
+      const out = await sql(
+        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, updated_at = now() WHERE id = 1 RETURNING id',
+        [pf, pg, cap, b.open, prf, prg]);
+      if (!out[0]) return send(res, 404, { error: 'Réglages introuvables.' });
+      return send(res, 200, { info: await readInfo() });
     }
 
     /* ---- Modifications (POST + en-tête X-Admin : protection CSRF en plus de SameSite) ---- */

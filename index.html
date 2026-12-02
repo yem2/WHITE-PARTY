@@ -7,6 +7,7 @@
 <meta name="description" content="Tout en blanc, pour une soirée inoubliable ! Réservez vos tickets pour la White Party du 24 décembre.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#e9ebf1">
+<link rel="icon" type="image/png" href="logo.png">
 <meta property="og:title" content="White Party · 24 décembre">
 <meta property="og:description" content="Tout en blanc, pour une soirée inoubliable ! Réservez vos tickets en un clic.">
 <meta property="og:type" content="website">
@@ -23,12 +24,14 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-sys
 .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 18px 40px;text-align:center}
 .pres{display:flex;align-items:center;gap:12px;justify-content:center;font-size:.78rem;letter-spacing:.34em;font-weight:700;text-transform:uppercase;color:#2a2e38}
 .pres:before,.pres:after{content:"";height:1px;flex:1;background:#2a2e38;opacity:.5}
-.crown{width:84px;height:auto;margin:14px auto -6px;display:block;filter:drop-shadow(0 3px 4px rgba(60,70,90,.35))}
+.logo{position:relative;display:block;width:min(90%,460px);margin:12px auto 4px;aspect-ratio:900/631;line-height:0}
+.logo picture,.logo img{display:block;width:100%;height:100%}
+.logo img{filter:drop-shadow(0 8px 14px rgba(40,50,80,.22))}
+.logo .shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(logo.png) center/100% 100% no-repeat;mask:url(logo.png) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) no-repeat;background-size:260% 100%;background-position:160% 0;opacity:0}
+@supports not ((mask-image:url(a)) or (-webkit-mask-image:url(a))){.logo .shine{display:none}}
+.lg-sp{position:absolute;inset:0;pointer-events:none}
+.lg-sp i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;filter:drop-shadow(0 0 3px rgba(90,100,120,.7))}
 h1{margin:0;line-height:.9}
-.white{display:block;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-size:clamp(70px,24vw,128px);letter-spacing:.01em;
-  background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #7d8595;filter:drop-shadow(0 3px 2px rgba(50,60,80,.35))}
-.party{display:block;margin-top:-.12em;font-family:"Brush Script MT","Segoe Script","Snell Roundhand","Lucida Handwriting",cursive;font-style:italic;font-weight:400;font-size:clamp(58px,19vw,104px);color:#fff;
-  -webkit-text-stroke:1px #8b93a3;text-shadow:0 2px 0 #aeb5c2,0 6px 12px rgba(40,50,70,.3);transform:rotate(-4deg)}
 .tag{margin:10px 0 22px;font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-size:1.25rem;color:#222;border-bottom:2px solid #333;display:inline-block;padding:0 8px 6px}
 .date{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 4px;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.7);border:1.5px solid #fff;box-shadow:0 6px 20px rgba(60,70,90,.18);max-width:360px}
 .date svg{width:44px;height:44px;flex:none}.date b{display:block;font-size:1.9rem;line-height:1;letter-spacing:.02em}.date small{display:block;letter-spacing:.3em;font-weight:800;font-size:.78rem}
@@ -72,9 +75,7 @@ body.lock{overflow:hidden}
 .splash.go .curtain.l{transform:translateX(-102%)}.splash.go .curtain.r{transform:translateX(102%)}
 .spl-in{position:relative;z-index:3;padding:24px;transition:opacity .45s,transform .6s}
 .splash.go .spl-in{opacity:0;transform:scale(1.15)}
-.spl-in .crown{width:96px;margin:0 auto -4px;animation:drop .9s cubic-bezier(.2,1.4,.4,1) both}
-.spl-t{font-family:Impact,"Arial Black",sans-serif;font-weight:900;font-size:clamp(64px,22vw,110px);line-height:.95;background:linear-gradient(100deg,#8d94a3 0%,#fff 25%,#8d94a3 50%,#fff 75%,#8d94a3 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #7d8595;animation:shine 3.2s linear infinite}
-.spl-p{font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-size:clamp(50px,17vw,88px);color:#fff;margin-top:-.15em;transform:rotate(-4deg);-webkit-text-stroke:1px #8b93a3;text-shadow:0 2px 0 #aeb5c2,0 6px 12px rgba(40,50,70,.3);animation:up2 .9s .25s both}
+.spl-in .logo{width:min(86vw,420px);margin:0 auto 6px;animation:drop .9s cubic-bezier(.2,1.4,.4,1) both,lgfloat 5s ease-in-out 1s infinite}
 .spl-s{margin:14px 0 26px;letter-spacing:.3em;text-transform:uppercase;font-weight:800;font-size:.78rem;color:#2a2e38}
 .enter{font:inherit;font-weight:900;font-size:1.1rem;letter-spacing:.06em;color:#fff;background:#15171c;border:0;border-radius:999px;padding:16px 38px;min-height:56px;cursor:pointer;box-shadow:0 10px 26px rgba(20,25,35,.4);animation:pulse 1.8s ease-in-out infinite}
 .enter:disabled{opacity:.7;animation:none;cursor:progress}
@@ -83,11 +84,9 @@ body.lock{overflow:hidden}
 .fl:after{content:"";position:absolute;left:50%;top:100%;width:1px;height:46px;background:rgba(90,100,120,.4)}
 .fl.f1{left:6%;width:70px;height:70px;animation-duration:9s}.fl.f2{left:22%;width:110px;height:110px;animation-duration:12s;animation-delay:-4s}.fl.f3{left:44%;width:60px;height:60px;animation-duration:8s;animation-delay:-2s}.fl.f4{left:64%;width:120px;height:120px;animation-duration:13s;animation-delay:-7s}.fl.f5{left:84%;width:80px;height:80px;animation-duration:10s;animation-delay:-5s}.fl.f6{left:34%;width:90px;height:90px;animation-duration:15s;animation-delay:-9s}
 @keyframes rise{from{transform:translateY(0)}to{transform:translateY(-130vh)}}
-@keyframes shine{to{background-position:-250% 0}}
 @keyframes drop{from{transform:translateY(-120px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes up2{from{transform:translateY(24px) rotate(-4deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.fl,.spl-t,.enter,.crown,.spl-p{animation:none!important}.splash .curtain{transition:none}}
+@media (prefers-reduced-motion:reduce){.fl,.enter,.logo,.spl-in .logo,.logo .shine,.lg-sp i{animation:none!important}.lg-sp{display:none}.splash .curtain{transition:none}}
 .mus{margin:0 0 20px;text-align:left;background:rgba(255,255,255,.72);border:1.5px solid #fff;border-radius:18px;padding:12px;box-shadow:0 6px 20px rgba(60,70,90,.18)}
 .mus h3{margin:0 0 8px;font-size:.95rem;letter-spacing:.02em}
 .vid{position:relative;aspect-ratio:16/9;min-height:200px;border-radius:12px;overflow:hidden;background:#0c0d10}
@@ -145,13 +144,11 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
   @keyframes fl{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-18px)}}
   .spk i{animation:tw var(--t) ease-in-out infinite var(--dl)}
   @keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(90deg)}}
-  .crown{animation:crown 3.4s ease-in-out infinite}
-  @keyframes crown{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
-  .white{background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%) no-repeat,var(--silver);background-size:260% 100%,100% 100%;background-position:160% 0,0 0;
-    -webkit-background-clip:text;background-clip:text;animation:sheen 4.8s ease-in-out infinite}
-  @keyframes sheen{0%,25%{background-position:160% 0,0 0}75%,100%{background-position:-60% 0,0 0}}
-  .party{animation:sway 5s ease-in-out infinite}
-  @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-2deg) translateY(-4px)}}
+  .logo .shine{opacity:1;animation:lgshine 4.8s ease-in-out infinite}
+  @keyframes lgshine{0%,25%{background-position:160% 0}75%,100%{background-position:-60% 0}}
+  .lg-sp i{animation:tw 2.8s ease-in-out infinite var(--dl)}
+  .logo{animation:lgfloat 5s ease-in-out infinite}
+  @keyframes lgfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .goal{animation:goal 6s ease-in-out infinite}
   @keyframes goal{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(-.4deg)}}
   .cd .n.tick{animation:tick .4s ease}
@@ -174,8 +171,7 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
   <i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i><i class="fl f4"></i><i class="fl f5"></i><i class="fl f6"></i>
   <div class="curtain l"></div><div class="curtain r"></div>
   <div class="spl-in">
-    <svg class="crown" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 58 L14 18 L38 40 L60 8 L82 40 L106 18 L112 58 Z" fill="url(#g)" stroke="#6f7787" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="58" width="104" height="9" rx="3" fill="url(#g)" stroke="#6f7787" stroke-width="2.5"/><circle cx="14" cy="16" r="5" fill="#fff" stroke="#6f7787" stroke-width="2"/><circle cx="60" cy="7" r="5.5" fill="#fff" stroke="#6f7787" stroke-width="2"/><circle cx="106" cy="16" r="5" fill="#fff" stroke="#6f7787" stroke-width="2"/></svg>
-    <div class="spl-t">WHITE</div><div class="spl-p">Party</div>
+    <div class="logo" role="img" aria-label="White Party"><picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="" width="900" height="631" decoding="async" fetchpriority="high"></picture><span class="shine"></span><span class="lg-sp" aria-hidden="true"><i style="left:50%;top:2%;--s:14px;--dl:0.0s"></i><i style="left:26%;top:9%;--s:11px;--dl:0.9s"></i><i style="left:75%;top:6%;--s:12px;--dl:1.7s"></i><i style="left:89%;top:12%;--s:10px;--dl:0.4s"></i><i style="left:8%;top:36%;--s:12px;--dl:1.2s"></i><i style="left:36%;top:38%;--s:9px;--dl:2.1s"></i><i style="left:60%;top:30%;--s:11px;--dl:0.6s"></i><i style="left:84%;top:42%;--s:12px;--dl:1.5s"></i><i style="left:96%;top:36%;--s:9px;--dl:2.4s"></i><i style="left:20%;top:25%;--s:10px;--dl:0.2s"></i><i style="left:66%;top:58%;--s:12px;--dl:1.9s"></i><i style="left:42%;top:70%;--s:9px;--dl:0.7s"></i><i style="left:80%;top:76%;--s:11px;--dl:1.1s"></i><i style="left:30%;top:86%;--s:10px;--dl:2.2s"></i><i style="left:58%;top:90%;--s:9px;--dl:0.3s"></i></span></div>
     <div class="spl-s">24 décembre · Tout en blanc</div>
     <button class="enter" id="enter" type="button" disabled>Chargement…</button>
     <button class="skip" id="skip" type="button">Entrer sans musique</button>
@@ -184,8 +180,7 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
 <i class="bl a"></i><i class="bl b"></i><i class="bl c"></i><i class="bl d"></i><i class="bl e"></i>
 <main class="wrap">
   <div class="pres">White Party présente</div>
-  <svg class="crown" viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c3c8d2"/><stop offset="1" stop-color="#8d94a3"/></linearGradient></defs><path d="M8 58 L14 18 L38 40 L60 8 L82 40 L106 18 L112 58 Z" fill="url(#g)" stroke="#6f7787" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="58" width="104" height="9" rx="3" fill="url(#g)" stroke="#6f7787" stroke-width="2.5"/><circle cx="14" cy="16" r="5" fill="#fff" stroke="#6f7787" stroke-width="2"/><circle cx="60" cy="7" r="5.5" fill="#fff" stroke="#6f7787" stroke-width="2"/><circle cx="106" cy="16" r="5" fill="#fff" stroke="#6f7787" stroke-width="2"/></svg>
-  <h1><span class="white">WHITE</span><span class="party">Party</span></h1>
+  <h1 class="logo"><picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="White Party" width="900" height="631" decoding="async" fetchpriority="high"></picture><span class="shine" aria-hidden="true"></span><span class="lg-sp" aria-hidden="true"><i style="left:50%;top:2%;--s:14px;--dl:0.0s"></i><i style="left:26%;top:9%;--s:11px;--dl:0.9s"></i><i style="left:75%;top:6%;--s:12px;--dl:1.7s"></i><i style="left:89%;top:12%;--s:10px;--dl:0.4s"></i><i style="left:8%;top:36%;--s:12px;--dl:1.2s"></i><i style="left:36%;top:38%;--s:9px;--dl:2.1s"></i><i style="left:60%;top:30%;--s:11px;--dl:0.6s"></i><i style="left:84%;top:42%;--s:12px;--dl:1.5s"></i><i style="left:96%;top:36%;--s:9px;--dl:2.4s"></i><i style="left:20%;top:25%;--s:10px;--dl:0.2s"></i><i style="left:66%;top:58%;--s:12px;--dl:1.9s"></i><i style="left:42%;top:70%;--s:9px;--dl:0.7s"></i><i style="left:80%;top:76%;--s:11px;--dl:1.1s"></i><i style="left:30%;top:86%;--s:10px;--dl:2.2s"></i><i style="left:58%;top:90%;--s:9px;--dl:0.3s"></i></span></h1>
   <div class="tag">Tout en blanc, pour une soirée inoubliable !!</div>
 
   <section class="mus" aria-label="Musique">
