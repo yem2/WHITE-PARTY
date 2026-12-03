@@ -186,11 +186,11 @@ function render(v){
     o.appendChild(el("li",null,"Envoyez la capture du paiement aux organisateurs sur WhatsApp, avec la référence "+v.ref+"."));
     o.appendChild(el("li",null,"Dès que l’organisateur valide, votre ticket apparaît ici."));
     pc.appendChild(o);
-    function payRow(name,num){var d=el("div","pay");var l=el("div");l.appendChild(el("small",null,name));l.appendChild(el("span",null,num));d.appendChild(l);
+    function payRow(name,num,holder){var d=el("div","pay");var l=el("div");l.appendChild(el("small",null,name));l.appendChild(el("span",null,num));if(holder){var hn=el("small",null,"Au nom de "+holder);hn.style.cssText="display:block;font-weight:700;margin-top:2px";l.appendChild(hn);}d.appendChild(l);
       var cb=el("button","btn ghost sm","Copier");cb.type="button";cb.addEventListener("click",function(){var raw=num.replace(/\s/g,"");(navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject()).then(function(){toast("Numéro copié");}).catch(function(){toast("Copie impossible");});});d.appendChild(cb);pc.appendChild(d);}
     var p=v.pay||{};
-    if(p.orange)payRow("Orange Money",p.orange);
-    if(p.mtn)payRow("MTN MoMo",p.mtn);
+    if(p.orange)payRow("Orange Money",p.orange,p.orange_name);
+    if(p.mtn)payRow("MTN MoMo",p.mtn,p.mtn_name);
     if(!p.orange&&!p.mtn)pc.appendChild(el("p","mut","Les numéros de paiement vous seront communiqués par les organisateurs sur WhatsApp."));
     var dg=String(p.whatsapp||"").replace(/\D/g,"");
     if(dg.length>=8){

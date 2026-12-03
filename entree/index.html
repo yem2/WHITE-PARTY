@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Entrée — White Party</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7f9;color:#14171f;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+.wrap{max-width:460px;margin:0 auto}h1{font-size:1.25rem;margin:0 0 4px}.mut{color:#667}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+input{width:100%;font-size:22px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:14px;border:1.5px solid #d6dae1;border-radius:12px;min-height:54px}
+input.pw{letter-spacing:0;text-transform:none;font-size:16px;text-align:left}
+button{width:100%;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:12px;background:#14171f;color:#fff;margin-top:10px;min-height:50px}
+button.ghost{background:#eceef2;color:#14171f}button.ok{background:#16a34a}button:disabled{opacity:.5}
+.res{border-radius:14px;padding:16px;margin-top:12px;text-align:center}.res h2{margin:0 0 6px;font-size:1.5rem}
+.good{background:#dcfce7;color:#14532d}.bad{background:#fee2e2;color:#7f1d1d}.warn{background:#fef3c7;color:#78350f}
+.cnt{display:flex;justify-content:space-between;font-weight:700}.err{color:#b91c1c;margin-top:8px;min-height:1.2em}.hide{display:none}
+.row{display:flex;gap:8px}.row button{margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>Contrôle d’entrée</h1><div class="mut">White Party</div>
+
+<div id="login" class="card">
+  <label for="pw">Mot de passe admin</label>
+  <input id="pw" class="pw" type="password" autocomplete="current-password">
+  <button id="go" type="button">Se connecter</button><div class="err" id="lerr"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="card"><div class="cnt"><span>Entrés</span><span id="tot">–</span></div></div>
+  <div class="card">
+    <label for="code">Code du ticket (6 caractères) ou référence</label>
+    <input id="code" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="ABC234">
+    <button id="chk" type="button">Vérifier</button><div class="err" id="err"></div>
+    <div id="out"></div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function api(a,body){return fetch("/api/admin?a="+a,{method:"POST",headers:{"Content-Type":"application/json","X-Admin":"1"},body:JSON.stringify(body||{}),credentials:"same-origin"}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||"Erreur");e.status=r.status;throw e}return j})})}
+function show(app){$("login").classList.toggle("hide",app);$("app").classList.toggle("hide",!app)}
+fetch("/api/admin?a=me",{credentials:"same-origin"}).then(function(r){show(r.ok);if(r.ok)$("code").focus()}).catch(function(){});
+$("go").onclick=function(){$("lerr").textContent="";api("login",{password:$("pw").value}).then(function(){$("pw").value="";show(true);$("code").focus()}).catch(function(e){$("lerr").textContent=e.message})};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function tk(r){var p=[];if(r.qty_fille)p.push(r.qty_fille+" fille");if(r.qty_garcon)p.push(r.qty_garcon+" garçon");return p.join(" + ")}
+function totals(t){if(t)$("tot").textContent=t.entered+" / "+t.validated}
+function render(r){
+  var o=$("out");o.textContent="";totals(r.totals);var b;
+  if(r.result==="unknown"){b=el("div","res bad");b.appendChild(el("h2",null,"✗ Ticket inconnu"));b.appendChild(el("div",null,"Ce code n’existe pas ou le paiement n’est pas validé."));o.appendChild(b);return}
+  if(r.result==="unpaid"){b=el("div","res bad");b.appendChild(el("h2",null,"✗ Non payé"));b.appendChild(el("div",null,r.name+" · "+r.ref));o.appendChild(b);return}
+  if(r.result==="entered"){b=el("div","res good");b.appendChild(el("h2",null,"✓ Entrée enregistrée"));b.appendChild(el("div",null,r.name+" · "+r.ref));b.appendChild(el("div",null,"Entrés : "+r.entered+" / "+r.total+(r.left?" — reste "+r.left:"")));o.appendChild(b);$("code").value="";$("code").focus();return}
+  if(r.result==="already"){b=el("div","res warn");b.appendChild(el("h2",null,"⚠ Déjà utilisé"));b.appendChild(el("div",null,r.name+" · "+r.ref+" · "+r.entered+"/"+r.total+" entrés"));if(r.checked_in_at)b.appendChild(el("div",null,"Dernière entrée : "+new Date(r.checked_in_at).toLocaleString("fr-FR")));o.appendChild(b);return}
+  b=el("div","res good");b.appendChild(el("h2",null,"✓ Ticket valide"));b.appendChild(el("div",null,r.name+" · "+r.ref));b.appendChild(el("div",null,tk(r)+" — "+r.left+" entrée(s) restante(s)"));o.appendChild(b);
+  var row=el("div","row");
+  var one=el("button","ok","Faire entrer 1");one.type="button";one.onclick=function(){confirm(1)};row.appendChild(one);
+  if(r.left>1){var all=el("button","ok","Tous ("+r.left+")");all.type="button";all.onclick=function(){confirm(r.left)};row.appendChild(all)}
+  o.appendChild(row);
+}
+function confirm(n){api("checkin",{code:$("code").value,confirm:true,count:n}).then(render).catch(fail)}
+function fail(e){if(e.status===401){show(false);return}$("err").textContent=e.message}
+function check(){$("err").textContent="";if(!$("code").value.trim())return;api("checkin",{code:$("code").value}).then(render).catch(fail)}
+$("chk").onclick=check;$("code").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+})();
+</script></body></html>

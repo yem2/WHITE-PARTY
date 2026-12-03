@@ -80,4 +80,17 @@ async function validated(o) {
   } catch (e) { /* jamais bloquant */ }
 }
 
-module.exports = { enabled, reservation, validated };
+/* Rappel avant expiration -> invité */
+async function reminder(o) {
+  try {
+    const first = String(o.name).split(' ')[0];
+    const pay = [];
+    if (o.pay.orange) pay.push('Orange Money : ' + o.pay.orange + (o.pay.orange_name ? ' (au nom de ' + o.pay.orange_name + ')' : ''));
+    if (o.pay.mtn) pay.push('MTN MoMo : ' + o.pay.mtn + (o.pay.mtn_name ? ' (au nom de ' + o.pay.mtn_name + ')' : ''));
+    const text = 'Bonjour ' + first + ', il vous reste environ ' + o.hours + ' h pour payer votre réservation White Party ' + o.ref +
+      ' (' + fcfa(o.total) + '). Sinon elle sera annulée.\n' + pay.join('\n') + '\nEnvoyez ensuite la capture ici. Suivi : ' + o.link;
+    return await send(o.phone, 'WA_TPL_REMINDER', [first, String(o.hours), o.ref, fcfa(o.total), pay.join(' / ') || '-', o.link], text);
+  } catch (e) { return false; }
+}
+
+module.exports = { enabled, reservation, validated, reminder };
