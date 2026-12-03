@@ -61,6 +61,7 @@ function readBody(req) {
 }
 const { sql, toBool, toInt, readInfo, expireHolds } = require('./_db');
 const { tokenFor, codeFor } = require('./_ticket');
+const notify = require('./_notify');
 
 function cleanRow(r) {
   return {
@@ -128,7 +129,7 @@ module.exports = async function handler(req, res) {
         places_fille: info.places_fille || 0, places_garcon: info.places_garcon || 0, capacity: info.capacity || 0,
         open: info.open, price_fille: info.price_fille, price_garcon: info.price_garcon,
         left_fille: info.left_fille, left_garcon: info.left_garcon, left_total: info.left_total,
-        pay_orange: info.pay.orange, pay_mtn: info.pay.mtn, wa_number: info.pay.whatsapp
+        pay_orange: info.pay.orange, pay_orange_name: info.pay.orange_name, pay_mtn: info.pay.mtn, pay_mtn_name: info.pay.mtn_name, wa_number: info.pay.whatsapp
       } : null;
       return send(res, 200, { rows, settings });
     }
@@ -141,13 +142,18 @@ module.exports = async function handler(req, res) {
       const pf = int(b.places_fille, 100000), pg = int(b.places_garcon, 100000), cap = int(b.capacity, 100000);
       const prf = int(b.price_fille, 10000000), prg = int(b.price_garcon, 10000000);
       const phoneField = (v) => { const t = String(v == null ? '' : v).trim(); return /^[0-9+ ]{0,20}$/.test(t) ? t : null; };
+      const nameField = (v) => { const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return /^[\p{L}\p{M} .'’-]{0,60}$/u.test(t) ? t : null; };
       const payO = phoneField(b.pay_orange), payM = phoneField(b.pay_mtn), wa = phoneField(b.wa_number);
-      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean' || [payO, payM, wa].some((v) => v === null)) {
-        return send(res, 400, { error: 'Valeurs invalides : nombres positifs, numéros avec chiffres, + et espaces uniquement.' });
+      const payON = nameField(b.pay_orange_name), payMN = nameField(b.pay_mtn_name);
+      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean' || [payO, payM, wa, payON, payMN].some((v) => v === null)) {
+        return send(res, 400, { error: 'Valeurs invalides : nombres positifs, numéros avec chiffres, + et espaces uniquement, noms en lettres.' });
+      }
+      if ((payO && !payON) || (payM && !payMN)) {
+        return send(res, 400, { error: 'Indiquez le nom du titulaire du compte pour chaque numéro de paiement.' });
       }
       const out = await sql(
-        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, pay_orange = $7::text, pay_mtn = $8::text, wa_number = $9::text, updated_at = now() WHERE id = 1 RETURNING id',
-        [pf, pg, cap, b.open, prf, prg, payO, payM, wa]);
+        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, pay_orange = $7::text, pay_mtn = $8::text, wa_number = $9::text, pay_orange_name = $10::text, pay_mtn_name = $11::text, updated_at = now() WHERE id = 1 RETURNING id',
+        [pf, pg, cap, b.open, prf, prg, payO, payM, wa, payON, payMN]);
       if (!out[0]) return send(res, 404, { error: 'Réglages introuvables.' });
       return send(res, 200, { info: await readInfo() });
     }
@@ -169,7 +175,12 @@ module.exports = async function handler(req, res) {
         out = await sql("UPDATE rsvps SET status = $2::text, hold_until = CASE WHEN $2::text = 'yes' AND NOT paid THEN now() + interval '24 hours' ELSE hold_until END, updated_at = now() WHERE id = $1::bigint RETURNING " + COLS, [id, b.status]);
       }
       if (!out[0]) return send(res, 404, { error: 'Réservation introuvable' });
-      return send(res, 200, { row: cleanRow(out[0]) });
+      const row = cleanRow(out[0]);
+      if (a === 'paid' && b.paid === true && row.status === 'yes') {
+        const host = req.headers['x-forwarded-host'] || req.headers.host;
+        await notify.validated({ name: row.name, phone: row.phone, ref: 'WP-' + String(row.id).padStart(4, '0'), code: row.code, link: 'https://' + host + row.ticket_path });
+      }
+      return send(res, 200, { row });
     }
 
     return send(res, 404, { error: 'Action inconnue' });

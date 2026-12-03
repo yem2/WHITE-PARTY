@@ -24,3 +24,13 @@ Les réglages (places, prix, ouverture) sont affichés en lecture seule.
 2. Le formulaire public fonctionne toujours comme avant.
 3. Si l'admin répond « Erreur serveur » : vérifier `DATABASE_URL` dans Vercel.
 4. Si /api/admin donne une erreur de module : le projet est en ESM ("type":"module"), me le dire.
+
+## Nom du compte Orange Money / MTN MoMo
+- Exécuter une fois `db/migration-noms-comptes.sql` dans Neon (SQL Editor) AVANT de déployer.
+- Admin → Réglages : chaque numéro doit avoir le nom du titulaire (obligatoire). Il s'affiche après le numéro sur le site, dans « Mon ticket » et dans les messages de relance WhatsApp.
+
+## Notifications WhatsApp automatiques (API Meta Cloud)
+Variables Vercel : WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID (les mêmes que le compte WhatsApp Business déjà configuré),
+WA_COUNTRY_CODE (indicatif pays pour les numéros locaux). Facultatif : WA_TPL_RESERVATION, WA_TPL_VALIDATED, WA_TPL_LANG (modèles approuvés Meta).
+Envois : réservation enregistrée → invité + organisateurs ; paiement validé dans l'admin → invité (lien du ticket + code).
+Sans ces variables, rien ne change.
