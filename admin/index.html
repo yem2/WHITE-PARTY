@@ -213,8 +213,8 @@ function waLink(r,reminder){
   else if(reminder){
     var left=remaining(r),first=(r.name||"").split(" ")[0];
     var pay="";
-    if(settings&&settings.pay_orange)pay+=" Orange Money au "+settings.pay_orange+(settings.pay_orange_name?" (compte : "+settings.pay_orange_name+")":"");
-    if(settings&&settings.pay_mtn)pay+=(pay?" ou":"")+" MTN MoMo au "+settings.pay_mtn+(settings.pay_mtn_name?" (compte : "+settings.pay_mtn_name+")":"");
+    if(settings&&settings.pay_orange)pay+=" Orange Money au "+settings.pay_orange;
+    if(settings&&settings.pay_mtn)pay+=(pay?" ou":"")+" MTN MoMo au "+settings.pay_mtn;
     txt="Bonjour "+first+", votre réservation White Party (réf. "+refOf(r)+") : "+r.qty_fille+" ticket(s) fille, "+r.qty_garcon+" ticket(s) garçon = "+fcfa(amount(r))+"."+
       " Merci de payer"+(pay?" par"+pay:"")+" dans les "+fmtLeft(left>0?left:0)+" qui restent, puis d’envoyer la capture du paiement ici."+
       " Passé ce délai, la réservation sera annulée automatiquement.";
@@ -312,23 +312,19 @@ function settingsBox(){
   field("s_cap","Capacité totale (0 = aucune limite)",settings.capacity);
   field("s_prf","Prix fille (FCFA)",settings.price_fille);
   field("s_prg","Prix garçon (FCFA)",settings.price_garcon);
-  function tfield(id,label,val,txt){var w=el("div");var l=el("label",null,label);l.setAttribute("for",id);l.style.fontSize=".85rem";var i=document.createElement("input");i.type=txt?"text":"tel";i.id=id;i.value=val||"";i.maxLength=txt?60:20;if(txt){i.autocomplete="name";}i.style.cssText="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px";w.appendChild(l);w.appendChild(i);g.appendChild(w);}
+  function tfield(id,label,val){var w=el("div");var l=el("label",null,label);l.setAttribute("for",id);l.style.fontSize=".85rem";var i=document.createElement("input");i.type="tel";i.id=id;i.value=val||"";i.maxLength=20;i.style.cssText="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px";w.appendChild(l);w.appendChild(i);g.appendChild(w);}
   tfield("s_po","Numéro Orange Money (paiement)",settings.pay_orange);
-  tfield("s_pon","Nom du compte Orange Money",settings.pay_orange_name,true);
   tfield("s_pm","Numéro MTN MoMo (paiement)",settings.pay_mtn);
-  tfield("s_pmn","Nom du compte MTN MoMo",settings.pay_mtn_name,true);
   tfield("s_wa","WhatsApp organisateurs (preuves)",settings.wa_number);
   b.appendChild(g);
   b.appendChild(el("div","left","Restant : "+settings.left_fille+" filles · "+settings.left_garcon+" garçons · "+settings.left_total+" au total"));
   var save=el("button","btn","Enregistrer les réglages");save.type="button";save.style.width="100%";
   save.addEventListener("click",function(){
-    var body={open:$("s_open").checked,places_fille:+$("s_pf").value,places_garcon:+$("s_pg").value,capacity:+$("s_cap").value,price_fille:+$("s_prf").value,price_garcon:+$("s_prg").value,pay_orange:$("s_po").value,pay_orange_name:$("s_pon").value,pay_mtn:$("s_pm").value,pay_mtn_name:$("s_pmn").value,wa_number:$("s_wa").value};
-    if(body.pay_orange.trim()&&!body.pay_orange_name.trim()){toast("Indiquez le nom du compte Orange Money");return;}
-    if(body.pay_mtn.trim()&&!body.pay_mtn_name.trim()){toast("Indiquez le nom du compte MTN MoMo");return;}
+    var body={open:$("s_open").checked,places_fille:+$("s_pf").value,places_garcon:+$("s_pg").value,capacity:+$("s_cap").value,price_fille:+$("s_prf").value,price_garcon:+$("s_prg").value,pay_orange:$("s_po").value,pay_mtn:$("s_pm").value,wa_number:$("s_wa").value};
     if(!confirm("Enregistrer ces réglages ? Ils s’appliquent immédiatement sur le site."))return;
     save.disabled=true;
     api("settings","POST",body).then(function(j){
-      var i=j.info;settings={places_fille:i.places_fille,places_garcon:i.places_garcon,capacity:i.capacity,open:i.open,price_fille:i.price_fille,price_garcon:i.price_garcon,left_fille:i.left_fille,left_garcon:i.left_garcon,left_total:i.left_total,pay_orange:i.pay.orange,pay_orange_name:i.pay.orange_name,pay_mtn:i.pay.mtn,pay_mtn_name:i.pay.mtn_name,wa_number:i.pay.whatsapp};
+      var i=j.info;settings={places_fille:i.places_fille,places_garcon:i.places_garcon,capacity:i.capacity,open:i.open,price_fille:i.price_fille,price_garcon:i.price_garcon,left_fille:i.left_fille,left_garcon:i.left_garcon,left_total:i.left_total,pay_orange:i.pay.orange,pay_mtn:i.pay.mtn,wa_number:i.pay.whatsapp};
       PF=settings.price_fille;PG=settings.price_garcon;toast("Réglages enregistrés");render();
     }).catch(function(e){if(e.status===401){show("login");return;}toast(e.message||"Échec");}).then(function(){save.disabled=false;});
   });

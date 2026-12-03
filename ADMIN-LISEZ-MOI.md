@@ -24,21 +24,3 @@ Les réglages (places, prix, ouverture) sont affichés en lecture seule.
 2. Le formulaire public fonctionne toujours comme avant.
 3. Si l'admin répond « Erreur serveur » : vérifier `DATABASE_URL` dans Vercel.
 4. Si /api/admin donne une erreur de module : le projet est en ESM ("type":"module"), me le dire.
-
-## Nom du compte Orange Money / MTN MoMo
-- Exécuter une fois `db/migration-noms-comptes.sql` dans Neon (SQL Editor) AVANT de déployer.
-- Admin → Réglages : chaque numéro doit avoir le nom du titulaire (obligatoire). Il s'affiche après le numéro sur le site, dans « Mon ticket » et dans les messages de relance WhatsApp.
-
-## Notifications WhatsApp automatiques (API Meta Cloud)
-Variables Vercel : WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID (les mêmes que le compte WhatsApp Business déjà configuré),
-WA_COUNTRY_CODE (indicatif pays pour les numéros locaux). Facultatif : WA_TPL_RESERVATION, WA_TPL_VALIDATED, WA_TPL_LANG (modèles approuvés Meta).
-Envois : réservation enregistrée → invité + organisateurs ; paiement validé dans l'admin → invité (lien du ticket + code).
-Sans ces variables, rien ne change.
-
-## Contrôle d'entrée (/entree/)
-Exécuter `db/migration-entree-rappel.sql` dans Neon AVANT de déployer. Page mobile : connexion avec le mot de passe admin, puis saisie du code à 6 caractères du ticket (ou WP-0022) → « Ticket valide », « Déjà utilisé » ou « Non payé ». Un groupe peut entrer en plusieurs fois (compteur par réservation).
-
-## Rappel avant expiration
-Variable Vercel : CRON_SECRET (texte aléatoire long). `vercel.json` lance /api/cron-reminders chaque heure : un WhatsApp unique aux non-payés dont il reste moins de 4 h.
-Vercel Hobby n'autorise qu'un cron par jour : dans ce cas, appeler `https://TON-SITE/api/cron-reminders?key=CRON_SECRET` toutes les heures avec cron-job.org (gratuit).
-Modèle Meta facultatif : WA_TPL_REMINDER (6 paramètres : prénom, heures, réf., montant, paiement, lien).
