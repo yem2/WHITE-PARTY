@@ -6,7 +6,6 @@
  * Garde-fou anti-survente : verrou + contrôle des places dans la MÊME transaction.
  */
 const { tx, sql, toBool, toInt, readInfo, expireHolds } = require('./_db');
-const notify = require('./_notify');
 const { tokenFor, checkToken, codeFor, refOf, maskPhone, enabled: ticketsEnabled } = require('./_ticket');
 
 const hits = new Map(); // limitation au mieux, par instance
@@ -179,12 +178,6 @@ module.exports = async function handler(req, res) {
     const id = toInt(row.id);
     const total = status === 'yes' ? qf * toInt(row.price_fille) + qg * toInt(row.price_garcon) : 0;
     const info = await readInfo();
-    const isNew = row.hold_until && Math.abs(Date.now() - new Date(String(row.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).getTime() - 24 * 3600 * 1000) < 15000;
-    if (status === 'yes' && isNew) {
-      const host = req.headers['x-forwarded-host'] || req.headers.host;
-      await notify.reservation({ name, phone, ref: refOf(id), total, pay: info.pay,
-        link: 'https://' + host + '/mon-ticket/?r=' + id + '&t=' + tokenFor(id, phone) });
-    }
     return send(res, 200, {
       ok: true, total, ref: 'WP-' + String(id).padStart(4, '0'),
       id, token: tokenFor(id, phone),
