@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon ticket · White Party</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e9ebf1">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{--ink:#111318;--mut:#5b6170;--line:#cfd3dd;--ok:#157347;--warn:#b25e00;--bad:#b3261e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;background:radial-gradient(1200px 600px at 20% -10%,#fff 0,transparent 60%),linear-gradient(180deg,#f6f7fa 0%,#dde0e8 100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 48px}
+.hide{display:none!important}
+.logo{display:block;width:min(70%,240px);margin:6px auto 14px;height:auto}
+.card{background:#fff;border:1px solid #e6e8ee;border-radius:20px;padding:18px;box-shadow:0 10px 28px rgba(50,60,80,.16);margin-bottom:14px}
+h1{font-size:1.2rem;margin:0 0 4px}
+h2{font-size:1.02rem;margin:0 0 8px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:.92rem}
+.pill{display:inline-block;border-radius:999px;padding:5px 12px;font-weight:900;font-size:.85rem}
+.pill.pending{background:#fff4dc;color:var(--warn)}.pill.validated{background:#e3f4ea;color:var(--ok)}.pill.expired,.pill.no{background:#fbe7e5;color:var(--bad)}
+.count{font-size:2rem;font-weight:900;letter-spacing:.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.count.late{color:var(--bad)}
+.lines{background:#f4f5f8;border-radius:12px;padding:10px 12px;margin:10px 0}
+.lines div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.lines .t{border-top:1px dashed #b9bfcc;margin-top:6px;padding-top:6px;font-weight:900}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin:8px 0;font-weight:800}
+.pay small{display:block;color:var(--mut);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 16px;min-height:50px;font:inherit;font-weight:900;cursor:pointer;background:#15171c;color:#fff;text-decoration:none;margin-top:10px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{width:auto;min-height:40px;padding:8px 14px;margin:0;font-size:.9rem}
+.btn:focus-visible,input:focus-visible{outline:3px solid rgba(17,19,24,.3);outline-offset:2px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:48px}
+.err{color:var(--bad);font-weight:700;min-height:1.3em;margin:8px 0 0}
+.steps{margin:8px 0 0;padding-left:20px}.steps li{margin:4px 0}
+/* ticket validé */
+.ticket{position:relative;border-radius:22px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#15171c 0%,#2a2f3a 55%,#15171c 100%);box-shadow:0 14px 34px rgba(20,25,35,.4);overflow:hidden}
+.ticket::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.22),transparent 45%);pointer-events:none}
+.ticket .k{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:#c9cdd8;font-weight:800}
+.ticket .nm{font-size:1.5rem;font-weight:900;margin:2px 0 10px;word-break:break-word}
+.ticket .row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed rgba(255,255,255,.3);padding:9px 0}
+.ticket .code{font-size:1.7rem;font-weight:900;letter-spacing:.22em;text-align:center;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.ticket .ok{display:inline-block;background:#e3f4ea;color:var(--ok);border-radius:999px;padding:4px 12px;font-weight:900;font-size:.82rem;margin-bottom:8px}
+.banner{background:#e3f4ea;color:var(--ok);border:1.5px solid #b9e0c9;border-radius:14px;padding:12px 14px;font-weight:900;margin-bottom:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15171c;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:9}
+@media print{body{background:#fff}.noprint{display:none!important}.ticket{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (prefers-reduced-motion:no-preference){.banner{animation:pop .5s ease both}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="logo noprint" src="../logo.png" alt="White Party" width="900" height="631">
+
+  <section id="lookup" class="card hide" aria-labelledby="lk">
+    <h1 id="lk">Retrouver mon ticket</h1>
+    <p class="mut">Entrez le numéro de téléphone utilisé pour réserver et votre référence (ex. WP-0022).</p>
+    <form id="lf">
+      <label for="ph">Téléphone</label>
+      <input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+237 6 00 00 00 00" required>
+      <label for="rf">Référence</label>
+      <input id="rf" type="text" autocomplete="off" placeholder="WP-0022" required>
+      <p class="err" id="le" role="alert"></p>
+      <button class="btn" id="lb" type="submit">Voir mon ticket</button>
+    </form>
+    <a class="btn ghost" href="../">Pas encore réservé ? Réserver</a>
+  </section>
+
+  <section id="view" class="hide">
+    <div id="banner" class="banner hide" role="status"></div>
+    <div id="main"></div>
+    <button class="btn ghost noprint" id="refresh" type="button">Actualiser</button>
+    <p class="mut noprint" style="text-align:center;margin-top:14px">Cette page se met à jour toute seule. <a href="../" style="color:inherit">Retour au site</a></p>
+  </section>
+
+  <p id="loading" class="mut" style="text-align:center">Chargement…</p>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var KEY="wp_ticket",creds=null,last=null,timer=null,tick=null,offset=0,prevState=null;
+
+function fcfa(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add("hide")},2200);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(creds));}catch(e){}}
+function clear(){creds=null;try{localStorage.removeItem(KEY);}catch(e){}}
+function show(which){
+  $("loading").classList.add("hide");
+  $("lookup").classList.toggle("hide",which!=="lookup");
+  $("view").classList.toggle("hide",which!=="view");
+}
+function api(path,opt){
+  return fetch(path,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+    if(!r.ok){var e=new Error(j.error||"Erreur");e.status=r.status;throw e;} return j;});});
+}
+
+function init(){
+  var q=new URLSearchParams(location.search),r=q.get("r"),t=q.get("t");
+  if(r&&t){creds={id:Number(r),token:t};save();history.replaceState(null,"",location.pathname);}
+  else{try{creds=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){creds=null;}}
+  if(creds&&creds.id&&creds.token)load(true);else show("lookup");
+}
+function load(first){
+  return api("/api/rsvp?a=ticket&r="+encodeURIComponent(creds.id)+"&t="+encodeURIComponent(creds.token),{cache:"no-store"})
+  .then(function(v){offset=new Date(v.now).getTime()-Date.now();render(v);schedule(v);})
+  .catch(function(e){
+    if(e.status===404){clear();show("lookup");if(!first)toast("Ticket introuvable. Retrouvez-le avec votre téléphone.");}
+    else if(first){show("view");$("main").textContent="";var c=el("div","card");c.appendChild(el("p","err",e.message));$("main").appendChild(c);}
+  });
+}
+function schedule(v){
+  clearTimeout(timer);
+  if(v.state==="pending")timer=setTimeout(function(){if(!document.hidden)load();else schedule(v);},20000);
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&creds)load();});
+
+/* ----- affichage ----- */
+function leftText(ms){
+  if(ms<=0)return "Délai dépassé";
+  var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  return String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(sec).padStart(2,"0")+" s";
+}
+function lines(v){
+  var b=el("div","lines");
+  function ln(l,r,c){var d=el("div",c||"");d.appendChild(el("span",null,l));d.appendChild(el("span",null,r));b.appendChild(d);}
+  if(v.qty_fille)ln(v.qty_fille+" × ticket fille",fcfa(v.qty_fille*priceF(v)));
+  if(v.qty_garcon)ln(v.qty_garcon+" × ticket garçon",fcfa(v.qty_garcon*priceG(v)));
+  ln("Total",fcfa(v.total),"t");
+  return b;
+}
+function priceF(v){return v.price_fille||5000;}
+function priceG(v){return v.price_garcon||10000;}
+function render(v){
+  last=v;show("view");
+  var m=$("main");m.textContent="";clearInterval(tick);
+  document.title=(v.state==="validated"?"✓ Ticket validé":"Mon ticket")+" · White Party";
+  if(prevState==="pending"&&v.state==="validated")celebrate(v);
+  prevState=v.state;
+
+  if(v.state==="validated"){
+    var t=el("div","ticket");
+    t.appendChild(el("span","ok","✓ Paiement validé"));
+    t.appendChild(el("div","k","White Party · 24 décembre 2026"));
+    t.appendChild(el("div","nm",v.name));
+    function row(l,r){var d=el("div","row");d.appendChild(el("span",null,l));d.appendChild(el("b",null,r));t.appendChild(d);}
+    row("Référence",v.ref);
+    var tk=[];if(v.qty_fille)tk.push(v.qty_fille+" fille");if(v.qty_garcon)tk.push(v.qty_garcon+" garçon");
+    row("Tickets",tk.join(" + "));
+    row("Dress code","Tout en blanc");
+    t.appendChild(el("div","k","Code d’entrée"));
+    t.appendChild(el("div","code",v.code||"—"));
+    m.appendChild(t);
+    var c=el("div","card noprint");c.style.marginTop="14px";
+    c.appendChild(el("p",null,"Présentez ce ticket (capture d’écran ou impression) à l’entrée, avec une pièce d’identité si demandé."));
+    var pr=el("button","btn","Imprimer / enregistrer en PDF");pr.type="button";pr.addEventListener("click",function(){window.print();});c.appendChild(pr);
+    if(navigator.share){var sh=el("button","btn ghost","Partager");sh.type="button";sh.addEventListener("click",function(){navigator.share({title:"Mon ticket White Party",text:"Mon ticket White Party "+v.ref,url:location.href}).catch(function(){});});c.appendChild(sh);}
+    m.appendChild(c);
+    return;
+  }
+
+  var card=el("div","card");
+  var head=el("div");head.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap";
+  head.appendChild(el("h1",null,"Bonjour "+(v.name||"").split(" ")[0]+" !"));
+  var label={pending:"En attente de paiement",expired:"Réservation annulée",no:"Absence enregistrée"}[v.state]||v.state;
+  head.appendChild(el("span","pill "+v.state,label));card.appendChild(head);
+  card.appendChild(el("p","mut","Référence "+v.ref));
+  m.appendChild(card);
+
+  if(v.state==="pending"){
+    card.appendChild(el("p","mut","Temps restant pour payer :"));
+    var cd=el("div","count");cd.id="cd";card.appendChild(cd);
+    card.appendChild(lines(v));
+    function upd(){var ms=new Date(v.expires_at).getTime()-(Date.now()+offset);cd.textContent=leftText(ms);cd.classList.toggle("late",ms<=0);if(ms<=0){clearInterval(tick);setTimeout(load,1500);}}
+    if(v.expires_at){upd();tick=setInterval(upd,1000);}
+    var pc=el("div","card");
+    pc.appendChild(el("h2",null,"Comment payer"));
+    var o=el("ol","steps");
+    o.appendChild(el("li",null,"Envoyez exactement "+fcfa(v.total)+" par Orange Money ou MTN MoMo."));
+    o.appendChild(el("li",null,"Envoyez la capture du paiement aux organisateurs sur WhatsApp, avec la référence "+v.ref+"."));
+    o.appendChild(el("li",null,"Dès que l’organisateur valide, votre ticket apparaît ici."));
+    pc.appendChild(o);
+    function payRow(name,num){var d=el("div","pay");var l=el("div");l.appendChild(el("small",null,name));l.appendChild(el("span",null,num));d.appendChild(l);
+      var cb=el("button","btn ghost sm","Copier");cb.type="button";cb.addEventListener("click",function(){var raw=num.replace(/\s/g,"");(navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject()).then(function(){toast("Numéro copié");}).catch(function(){toast("Copie impossible");});});d.appendChild(cb);pc.appendChild(d);}
+    var p=v.pay||{};
+    if(p.orange)payRow("Orange Money",p.orange);
+    if(p.mtn)payRow("MTN MoMo",p.mtn);
+    if(!p.orange&&!p.mtn)pc.appendChild(el("p","mut","Les numéros de paiement vous seront communiqués par les organisateurs sur WhatsApp."));
+    var dg=String(p.whatsapp||"").replace(/\D/g,"");
+    if(dg.length>=8){
+      var tk2=[];if(v.qty_fille)tk2.push(v.qty_fille+" fille");if(v.qty_garcon)tk2.push(v.qty_garcon+" garçon");
+      var a=el("a","btn","Envoyer ma preuve de paiement (WhatsApp)");a.target="_blank";a.rel="noopener noreferrer";
+      a.href="https://wa.me/"+dg+"?text="+encodeURIComponent("Bonjour, voici ma preuve de paiement pour la réservation "+v.ref+" ("+v.name+") : "+tk2.join(" + ")+" = "+fcfa(v.total)+".");
+      pc.appendChild(a);
+    }
+    if("Notification" in window&&Notification.permission==="default"){
+      var nb=el("button","btn ghost","🔔 Me prévenir quand mon paiement est validé");nb.type="button";
+      nb.addEventListener("click",function(){Notification.requestPermission().then(function(r){toast(r==="granted"?"Vous serez prévenu(e) ici":"Notifications refusées");nb.remove();});});
+      pc.appendChild(nb);
+      pc.appendChild(el("p","mut","La notification fonctionne tant que cette page reste ouverte dans votre navigateur."));
+    }
+    m.appendChild(pc);
+    var ed=el("a","btn ghost noprint","Modifier ma réservation");ed.href="../";m.appendChild(ed);
+    return;
+  }
+  if(v.state==="expired"){
+    card.appendChild(el("p",null,"Le délai de 24 h est dépassé sans paiement : vos tickets ont été libérés. Si des places restent, vous pouvez réserver à nouveau."));
+    var again=el("a","btn","Réserver à nouveau");again.href="../";card.appendChild(again);
+  }else{
+    card.appendChild(el("p",null,"Vous avez indiqué ne pas venir. Vous pouvez changer d’avis tant qu’il reste des places."));
+    var back=el("a","btn ghost","Modifier ma réponse");back.href="../";card.appendChild(back);
+  }
+}
+function celebrate(v){
+  var b=$("banner");b.textContent="✓ Votre paiement est validé ! Voici votre ticket.";b.classList.remove("hide");
+  if(navigator.vibrate)try{navigator.vibrate([200,100,200]);}catch(e){}
+  if("Notification" in window&&Notification.permission==="granted"){try{new Notification("White Party · ticket validé",{body:"Votre paiement a été validé. Votre ticket "+v.ref+" est prêt.",icon:"../logo.png"});}catch(e){}}
+}
+
+/* ----- retrouver un ticket ----- */
+$("lf").addEventListener("submit",function(e){
+  e.preventDefault();$("le").textContent="";$("lb").disabled=true;
+  api("/api/rsvp?a=find",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:$("ph").value,ref:$("rf").value})})
+  .then(function(v){creds={id:v.id,token:v.token};save();offset=new Date(v.now).getTime()-Date.now();prevState=null;render(v);schedule(v);})
+  .catch(function(er){$("le").textContent=er.message||"Échec";})
+  .then(function(){$("lb").disabled=false;});
+});
+$("refresh").addEventListener("click",function(){if(creds)load().then(function(){toast("Mis à jour");});});
+init();
+})();
+</script>
+</body>
+</html>

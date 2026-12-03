@@ -59,7 +59,8 @@ function readBody(req) {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   return b && typeof b === 'object' ? b : {};
 }
-const { sql, toBool, toInt, readInfo } = require('./_db');
+const { sql, toBool, toInt, readInfo, expireHolds } = require('./_db');
+const { tokenFor, codeFor } = require('./_ticket');
 
 function cleanRow(r) {
   return {
@@ -72,10 +73,13 @@ function cleanRow(r) {
     paid: toBool(r.paid),
     note: String(r.note || ''),
     created_at: r.created_at || null,
-    updated_at: r.updated_at || null
+    updated_at: r.updated_at || null,
+    ticket_path: '/mon-ticket/?r=' + toInt(r.id) + '&t=' + tokenFor(toInt(r.id), String(r.phone || '')),
+    code: codeFor(toInt(r.id), String(r.phone || '')),
+    hold_until: r.hold_until ? new Date(String(r.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).toISOString() : null
   };
 }
-const COLS = 'id, name, phone, status, qty_fille, qty_garcon, paid, note, created_at, updated_at';
+const COLS = 'id, name, phone, status, qty_fille, qty_garcon, paid, note, created_at, updated_at, hold_until';
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -117,12 +121,14 @@ module.exports = async function handler(req, res) {
 
     if (a === 'list') {
       if (req.method !== 'GET') return send(res, 405, { error: 'Méthode non autorisée' });
+      await expireHolds();
       const rows = (await sql('SELECT ' + COLS + ' FROM rsvps ORDER BY created_at DESC LIMIT 2000')).map(cleanRow);
       const info = await readInfo();
       const settings = info.configured || info.places_fille !== undefined ? {
         places_fille: info.places_fille || 0, places_garcon: info.places_garcon || 0, capacity: info.capacity || 0,
         open: info.open, price_fille: info.price_fille, price_garcon: info.price_garcon,
-        left_fille: info.left_fille, left_garcon: info.left_garcon, left_total: info.left_total
+        left_fille: info.left_fille, left_garcon: info.left_garcon, left_total: info.left_total,
+        pay_orange: info.pay.orange, pay_mtn: info.pay.mtn, wa_number: info.pay.whatsapp
       } : null;
       return send(res, 200, { rows, settings });
     }
@@ -134,18 +140,20 @@ module.exports = async function handler(req, res) {
       const int = (v, max) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= max ? n : null; };
       const pf = int(b.places_fille, 100000), pg = int(b.places_garcon, 100000), cap = int(b.capacity, 100000);
       const prf = int(b.price_fille, 10000000), prg = int(b.price_garcon, 10000000);
-      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean') {
-        return send(res, 400, { error: 'Valeurs invalides : entiers positifs uniquement.' });
+      const phoneField = (v) => { const t = String(v == null ? '' : v).trim(); return /^[0-9+ ]{0,20}$/.test(t) ? t : null; };
+      const payO = phoneField(b.pay_orange), payM = phoneField(b.pay_mtn), wa = phoneField(b.wa_number);
+      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean' || [payO, payM, wa].some((v) => v === null)) {
+        return send(res, 400, { error: 'Valeurs invalides : nombres positifs, numéros avec chiffres, + et espaces uniquement.' });
       }
       const out = await sql(
-        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, updated_at = now() WHERE id = 1 RETURNING id',
-        [pf, pg, cap, b.open, prf, prg]);
+        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, pay_orange = $7::text, pay_mtn = $8::text, wa_number = $9::text, updated_at = now() WHERE id = 1 RETURNING id',
+        [pf, pg, cap, b.open, prf, prg, payO, payM, wa]);
       if (!out[0]) return send(res, 404, { error: 'Réglages introuvables.' });
       return send(res, 200, { info: await readInfo() });
     }
 
     /* ---- Modifications (POST + en-tête X-Admin : protection CSRF en plus de SameSite) ---- */
-    if (a === 'paid' || a === 'status') {
+    if (a === 'paid' || a === 'status' || a === 'extend') {
       if (req.method !== 'POST' || req.headers['x-admin'] !== '1') return send(res, 400, { error: 'Requête invalide' });
       const b = readBody(req);
       const id = Number(b.id);
@@ -153,10 +161,12 @@ module.exports = async function handler(req, res) {
       let out;
       if (a === 'paid') {
         if (typeof b.paid !== 'boolean') return send(res, 400, { error: 'Valeur invalide' });
-        out = await sql('UPDATE rsvps SET paid = $2::boolean, updated_at = now() WHERE id = $1::bigint RETURNING ' + COLS, [id, b.paid]);
+        out = await sql("UPDATE rsvps SET paid = $2::boolean, hold_until = CASE WHEN $2::boolean THEN hold_until ELSE now() + interval '24 hours' END, updated_at = now() WHERE id = $1::bigint RETURNING " + COLS, [id, b.paid]);
+      } else if (a === 'extend') {
+        out = await sql("UPDATE rsvps SET hold_until = now() + interval '24 hours', updated_at = now() WHERE id = $1::bigint AND status = 'yes' AND NOT paid RETURNING " + COLS, [id]);
       } else {
         if (STATUSES.indexOf(b.status) < 0) return send(res, 400, { error: 'Statut invalide' });
-        out = await sql('UPDATE rsvps SET status = $2::text, updated_at = now() WHERE id = $1::bigint RETURNING ' + COLS, [id, b.status]);
+        out = await sql("UPDATE rsvps SET status = $2::text, hold_until = CASE WHEN $2::text = 'yes' AND NOT paid THEN now() + interval '24 hours' ELSE hold_until END, updated_at = now() WHERE id = $1::bigint RETURNING " + COLS, [id, b.status]);
       }
       if (!out[0]) return send(res, 404, { error: 'Réservation introuvable' });
       return send(res, 200, { row: cleanRow(out[0]) });

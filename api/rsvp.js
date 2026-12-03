@@ -5,7 +5,8 @@
  *   POST /api/rsvp         -> enregistre / modifie une réponse (clé = numéro de téléphone)
  * Garde-fou anti-survente : verrou + contrôle des places dans la MÊME transaction.
  */
-const { tx, toBool, toInt, readInfo, buildInfo } = require('./_db');
+const { tx, sql, toBool, toInt, readInfo, expireHolds } = require('./_db');
+const { tokenFor, checkToken, codeFor, refOf, maskPhone, enabled: ticketsEnabled } = require('./_ticket');
 
 const hits = new Map(); // limitation au mieux, par instance
 function send(res, code, obj) {
@@ -34,7 +35,7 @@ const UPSERT_SQL = `
 WITH s AS (SELECT places_fille, places_garcon, capacity, open, price_fille, price_garcon FROM event_settings WHERE id = 1),
 sold AS (
   SELECT COALESCE(SUM(qty_fille), 0)::int AS f, COALESCE(SUM(qty_garcon), 0)::int AS g
-  FROM rsvps WHERE status = 'yes' AND phone <> $1::text
+  FROM rsvps WHERE status = 'yes' AND (paid OR hold_until IS NULL OR hold_until > now()) AND phone <> $1::text
 ),
 chk AS (
   SELECT s.*, sold.f, sold.g,
@@ -48,8 +49,9 @@ chk AS (
   FROM s, sold
 ),
 up AS (
-  INSERT INTO rsvps (name, phone, status, ticket, guests, note, qty_fille, qty_garcon, paid)
-  SELECT $2::text, $1::text, $4::text, '', $5::int + $6::int, $3::text, $5::int, $6::int, false
+  INSERT INTO rsvps (name, phone, status, ticket, guests, note, qty_fille, qty_garcon, paid, hold_until)
+  SELECT $2::text, $1::text, $4::text, '', $5::int + $6::int, $3::text, $5::int, $6::int, false,
+         CASE WHEN $4::text = 'yes' THEN now() + interval '24 hours' ELSE NULL END
   FROM chk WHERE chk.ok
   ON CONFLICT (phone) DO UPDATE SET
     name = EXCLUDED.name,
@@ -63,11 +65,39 @@ up AS (
            AND rsvps.qty_fille = EXCLUDED.qty_fille AND rsvps.qty_garcon = EXCLUDED.qty_garcon THEN rsvps.paid
       WHEN EXCLUDED.status = 'yes' THEN false
       ELSE rsvps.paid END,
+    hold_until = CASE
+      WHEN EXCLUDED.status <> 'yes' THEN NULL
+      WHEN rsvps.status = 'yes' AND NOT rsvps.paid AND rsvps.hold_until > now() THEN rsvps.hold_until
+      WHEN rsvps.status = 'yes' AND rsvps.paid AND rsvps.qty_fille = EXCLUDED.qty_fille AND rsvps.qty_garcon = EXCLUDED.qty_garcon THEN rsvps.hold_until
+      ELSE now() + interval '24 hours' END,
     updated_at = now()
-  RETURNING id, status, qty_fille, qty_garcon
+  RETURNING id, status, qty_fille, qty_garcon, hold_until
 )
-SELECT up.id, up.status, up.qty_fille, up.qty_garcon, chk.ok, chk.open, chk.price_fille, chk.price_garcon
+SELECT up.id, up.status, up.qty_fille, up.qty_garcon, up.hold_until, chk.ok, chk.open, chk.price_fille, chk.price_garcon
 FROM chk LEFT JOIN up ON true`;
+
+/* Vue « Mon ticket » (aucune donnée sensible : téléphone masqué) */
+const TICKET_SQL = 'SELECT id, name, phone, status, qty_fille, qty_garcon, paid, hold_until FROM rsvps WHERE id = $1::bigint';
+function parseTs(v) { return v ? new Date(String(v).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')) : null; }
+async function ticketView(row) {
+  const info = await readInfo();
+  const id = toInt(row.id), qf = toInt(row.qty_fille), qg = toInt(row.qty_garcon);
+  const paid = toBool(row.paid), hold = parseTs(row.hold_until), status = String(row.status || '');
+  let state = 'pending';
+  if (status === 'no') state = 'no';
+  else if (paid && status === 'yes') state = 'validated';
+  else if (status === 'cancelled' || (status === 'yes' && hold && hold.getTime() <= Date.now())) state = 'expired';
+  const phone = String(row.phone || '');
+  return {
+    state, ref: refOf(id), name: String(row.name || ''), phone_masked: maskPhone(phone),
+    qty_fille: qf, qty_garcon: qg, price_fille: info.price_fille, price_garcon: info.price_garcon,
+    total: qf * info.price_fille + qg * info.price_garcon,
+    expires_at: state === 'pending' && hold ? hold.toISOString() : null,
+    code: state === 'validated' ? codeFor(id, phone) : null,
+    pay: info.pay, now: new Date().toISOString()
+  };
+}
+const finds = new Map();
 
 module.exports = async function handler(req, res) {
   try {
@@ -75,10 +105,22 @@ module.exports = async function handler(req, res) {
       let a = '';
       try { a = String(new URL(req.url, 'http://x').searchParams.get('a') || ''); } catch (e) { /* ignore */ }
       if (a === 'info') return send(res, 200, await readInfo());
+      if (a === 'ticket') {
+        if (!ticketsEnabled()) return send(res, 503, { error: 'Espace invité non configuré.' });
+        const u = new URL(req.url, 'http://x');
+        const id = Number(u.searchParams.get('r')), t = String(u.searchParams.get('t') || '');
+        if (!Number.isSafeInteger(id) || id < 1) return send(res, 404, { error: 'Ticket introuvable.' });
+        await expireHolds();
+        const row = (await sql(TICKET_SQL, [id]))[0];
+        if (!row || !checkToken(id, String(row.phone || ''), t)) return send(res, 404, { error: 'Ticket introuvable.' });
+        return send(res, 200, await ticketView(row));
+      }
       return send(res, 404, { error: 'Introuvable' });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non autorisée' });
 
+    let act = '';
+    try { act = String(new URL(req.url, 'http://x').searchParams.get('a') || ''); } catch (e) { /* ignore */ }
     const origin = req.headers.origin;
     if (origin) {
       let ok = false;
@@ -87,6 +129,23 @@ module.exports = async function handler(req, res) {
     }
     const who = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
     const now = Date.now();
+    if (act === 'find') {
+      if (!ticketsEnabled()) return send(res, 503, { error: 'Espace invité non configuré.' });
+      const f = (finds.get(who) || []).filter((t) => now - t < 10 * 60 * 1000);
+      if (f.length >= 10) return send(res, 429, { error: 'Trop d’essais. Réessayez dans quelques minutes.' });
+      f.push(now); finds.set(who, f);
+      const b0 = readBody(req);
+      const ph = samePhoneKey(b0.phone);
+      const m = /^\s*(?:WP-?)?0*(\d{1,9})\s*$/i.exec(String(b0.ref || ''));
+      const bad = () => send(res, 404, { error: 'Aucune réservation trouvée avec ces informations.' });
+      if (!ph || !m) return bad();
+      await expireHolds();
+      const row = (await sql(TICKET_SQL, [Number(m[1])]))[0];
+      if (!row || String(row.phone) !== ph) return bad();
+      const v = await ticketView(row);
+      v.token = tokenFor(toInt(row.id), ph); v.id = toInt(row.id);
+      return send(res, 200, v);
+    }
     const h = (hits.get(who) || []).filter((t) => now - t < 10 * 60 * 1000);
     if (h.length >= 25) return send(res, 429, { error: 'Trop de tentatives. Réessayez dans quelques minutes.' });
     h.push(now); hits.set(who, h);
@@ -106,6 +165,7 @@ module.exports = async function handler(req, res) {
     if (status === 'no') { qf = 0; qg = 0; }
     if (status === 'yes' && qf + qg < 1) return send(res, 400, { error: 'Choisissez au moins un ticket.' });
 
+    await expireHolds();
     const out = await tx([[LOCK_SQL, []], [UPSERT_SQL, [phone, name, note, status, qf, qg]]]);
     const row = (out[1] || [])[0];
     if (!row || !toBool(row.ok)) {
@@ -117,7 +177,13 @@ module.exports = async function handler(req, res) {
     }
     const id = toInt(row.id);
     const total = status === 'yes' ? qf * toInt(row.price_fille) + qg * toInt(row.price_garcon) : 0;
-    return send(res, 200, { ok: true, total, ref: 'WP-' + String(id).padStart(4, '0') });
+    const info = await readInfo();
+    return send(res, 200, {
+      ok: true, total, ref: 'WP-' + String(id).padStart(4, '0'),
+      id, token: tokenFor(id, phone),
+      expires_at: status === 'yes' && row.hold_until ? new Date(String(row.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).toISOString() : null,
+      pay: info.pay
+    });
   } catch (e) {
     return send(res, 500, { error: 'Erreur serveur. Réessayez dans un instant.' });
   }
