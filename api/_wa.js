@@ -82,9 +82,10 @@ function when(d) {
 function tickets(d) { const t = []; if (d.qf) t.push(d.qf + ' fille'); if (d.qg) t.push(d.qg + ' garçon'); return t.join(' + '); }
 function payLines(d) {
   const p = d.pay || {}, o = [];
-  if (p.orange) o.push('• Orange Money : ' + p.orange);
-  if (p.mtn) o.push('• MTN MoMo : ' + p.mtn);
-  return o.length ? o.join('\n') : '• (le numéro de paiement vous sera communiqué ici)';
+  if (p.orange) o.push('• Orange Money : *' + p.orange + '*' + (p.orange_name ? '\n   au nom de *' + p.orange_name + '*' : ''));
+  if (p.mtn) o.push('• MTN MoMo : *' + p.mtn + '*' + (p.mtn_name ? '\n   au nom de *' + p.mtn_name + '*' : ''));
+  if (!o.length) return '• (le numéro de paiement vous sera communiqué ici)';
+  return o.join('\n') + '\n⚠️ Vérifiez que le nom du compte correspond avant d\'envoyer.';
 }
 function siteUrl(req) {
   if (process.env.SITE_URL) return String(process.env.SITE_URL).replace(/\/+$/, '');

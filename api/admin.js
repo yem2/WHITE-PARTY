@@ -77,11 +77,12 @@ function cleanRow(r) {
     updated_at: r.updated_at || null,
     ticket_path: '/mon-ticket/?r=' + toInt(r.id) + '&t=' + tokenFor(toInt(r.id), String(r.phone || '')),
     code: codeFor(toInt(r.id), String(r.phone || '')),
+    entered: toInt(r.entered),
     wa: (() => { try { return r.wa ? JSON.parse(r.wa) : null; } catch (e) { return null; } })(),
     hold_until: r.hold_until ? new Date(String(r.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).toISOString() : null
   };
 }
-const COLS = 'id, name, phone, status, qty_fille, qty_garcon, paid, note, created_at, updated_at, hold_until';
+const COLS = 'id, name, phone, status, qty_fille, qty_garcon, paid, note, created_at, updated_at, hold_until, entered';
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -136,7 +137,8 @@ module.exports = async function handler(req, res) {
         places_fille: info.places_fille || 0, places_garcon: info.places_garcon || 0, capacity: info.capacity || 0,
         open: info.open, price_fille: info.price_fille, price_garcon: info.price_garcon,
         left_fille: info.left_fille, left_garcon: info.left_garcon, left_total: info.left_total,
-        pay_orange: info.pay.orange, pay_mtn: info.pay.mtn, wa_number: info.pay.whatsapp
+        pay_orange: info.pay.orange, pay_mtn: info.pay.mtn, wa_number: info.pay.whatsapp,
+        pay_orange_name: info.pay.orange_name, pay_mtn_name: info.pay.mtn_name
       } : null;
       return send(res, 200, { rows, settings });
     }
@@ -150,12 +152,14 @@ module.exports = async function handler(req, res) {
       const prf = int(b.price_fille, 10000000), prg = int(b.price_garcon, 10000000);
       const phoneField = (v) => { const t = String(v == null ? '' : v).trim(); return /^[0-9+ ]{0,20}$/.test(t) ? t : null; };
       const payO = phoneField(b.pay_orange), payM = phoneField(b.pay_mtn), wa = phoneField(b.wa_number);
-      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean' || [payO, payM, wa].some((v) => v === null)) {
-        return send(res, 400, { error: 'Valeurs invalides : nombres positifs, numéros avec chiffres, + et espaces uniquement.' });
+      const nameField = (v) => { const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return /^[\p{L}\p{M}0-9 .'’-]{0,60}$/u.test(t) ? t : null; };
+      const nameO = nameField(b.pay_orange_name), nameM = nameField(b.pay_mtn_name);
+      if ([pf, pg, cap, prf, prg].some((v) => v === null) || typeof b.open !== 'boolean' || [payO, payM, wa, nameO, nameM].some((v) => v === null)) {
+        return send(res, 400, { error: 'Valeurs invalides : nombres positifs, numéros (chiffres, + et espaces) et noms de titulaires (lettres uniquement).' });
       }
       const out = await sql(
-        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, pay_orange = $7::text, pay_mtn = $8::text, wa_number = $9::text, updated_at = now() WHERE id = 1 RETURNING id',
-        [pf, pg, cap, b.open, prf, prg, payO, payM, wa]);
+        'UPDATE event_settings SET places_fille = $1::int, places_garcon = $2::int, capacity = $3::int, open = $4::boolean, price_fille = $5::int, price_garcon = $6::int, pay_orange = $7::text, pay_mtn = $8::text, wa_number = $9::text, pay_orange_name = $10::text, pay_mtn_name = $11::text, updated_at = now() WHERE id = 1 RETURNING id',
+        [pf, pg, cap, b.open, prf, prg, payO, payM, wa, nameO, nameM]);
       if (!out[0]) return send(res, 404, { error: 'Réglages introuvables.' });
       return send(res, 200, { info: await readInfo() });
     }

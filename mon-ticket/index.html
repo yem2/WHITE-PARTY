@@ -45,6 +45,7 @@ input{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line)
 .ticket .row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed rgba(255,255,255,.3);padding:9px 0}
 .ticket .code{font-size:1.7rem;font-weight:900;letter-spacing:.22em;text-align:center;margin:12px 0 2px;font-variant-numeric:tabular-nums}
 .ticket .ok{display:inline-block;background:#e3f4ea;color:var(--ok);border-radius:999px;padding:4px 12px;font-weight:900;font-size:.82rem;margin-bottom:8px}
+.qrbox{width:190px;height:190px;margin:12px auto 4px;background:#fff;border-radius:14px;padding:6px;overflow:hidden}.qrbox svg{width:100%;height:100%;display:block}.qrk{text-align:center;margin-top:4px}
 .banner{background:#e3f4ea;color:var(--ok);border:1.5px solid #b9e0c9;border-radius:14px;padding:12px 14px;font-weight:900;margin-bottom:14px;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15171c;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:9}
 @media print{body{background:#fff}.noprint{display:none!important}.ticket{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -80,6 +81,7 @@ input{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line)
 </main>
 <div class="toast hide" id="toast" role="status"></div>
 
+<script src="../qr.js"></script>
 <script>
 (function(){
 "use strict";
@@ -156,6 +158,12 @@ function render(v){
     row("Dress code","Tout en blanc");
     t.appendChild(el("div","k","Code d’entrée"));
     t.appendChild(el("div","code",v.code||"—"));
+    if(v.qr&&window.WPQR){
+      var qb=el("div","qrbox");
+      try{qb.innerHTML=WPQR.svg(location.origin+"/porte/?c="+v.qr,5);}catch(e){qb=null;}
+      if(qb){t.appendChild(qb);t.appendChild(el("div","k qrk","Présentez ce QR code à l’entrée"));}
+    }
+    if(v.people>0)t.appendChild(el("div","k qrk","Entrée : "+v.entered+" / "+v.people+" personne"+(v.people>1?"s":"")+" déjà entrée"+(v.entered>1?"s":"")));
     m.appendChild(t);
     var c=el("div","card noprint");c.style.marginTop="14px";
     c.appendChild(el("p",null,"Présentez ce ticket (capture d’écran ou impression) à l’entrée, avec une pièce d’identité si demandé."));
@@ -186,11 +194,12 @@ function render(v){
     o.appendChild(el("li",null,"Envoyez la capture du paiement aux organisateurs sur WhatsApp, avec la référence "+v.ref+"."));
     o.appendChild(el("li",null,"Dès que l’organisateur valide, votre ticket apparaît ici."));
     pc.appendChild(o);
-    function payRow(name,num){var d=el("div","pay");var l=el("div");l.appendChild(el("small",null,name));l.appendChild(el("span",null,num));d.appendChild(l);
+    function payRow(name,num,holder){var d=el("div","pay");var l=el("div");l.appendChild(el("small",null,name));l.appendChild(el("span",null,num));if(holder){var hh=el("small",null,"Compte au nom de : "+holder);hh.style.display="block";hh.style.marginTop="2px";l.appendChild(hh);}d.appendChild(l);
       var cb=el("button","btn ghost sm","Copier");cb.type="button";cb.addEventListener("click",function(){var raw=num.replace(/\s/g,"");(navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject()).then(function(){toast("Numéro copié");}).catch(function(){toast("Copie impossible");});});d.appendChild(cb);pc.appendChild(d);}
     var p=v.pay||{};
-    if(p.orange)payRow("Orange Money",p.orange);
-    if(p.mtn)payRow("MTN MoMo",p.mtn);
+    if(p.orange)payRow("Orange Money",p.orange,p.orange_name);
+    if(p.mtn)payRow("MTN MoMo",p.mtn,p.mtn_name);
+    if(p.orange||p.mtn)pc.appendChild(el("p","mut","⚠️ Vérifiez que le nom du compte correspond avant d’envoyer."));
     if(!p.orange&&!p.mtn)pc.appendChild(el("p","mut","Les numéros de paiement vous seront communiqués par les organisateurs sur WhatsApp."));
     var dg=String(p.whatsapp||"").replace(/\D/g,"");
     if(dg.length>=8){

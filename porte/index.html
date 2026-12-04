@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Porte · White Party</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1014">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{color-scheme:dark;--bg:#0e1014;--card:#181b22;--line:#2a2f3a;--ink:#f4f5f8;--mut:#9aa1b2;--ok:#1f9d55;--warn:#e08a00;--bad:#d6382f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.hide{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top img{width:78px;height:auto;display:block;background:#fff;border-radius:10px;padding:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+h1{font-size:1.15rem;margin:0 0 8px}
+label{display:block;font-weight:700;margin:10px 0 6px}
+input{width:100%;font-size:18px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#0f1218;color:var(--ink);min-height:52px}
+input:focus-visible,button:focus-visible{outline:3px solid #6ea8ff;outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;min-height:54px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;background:#fff;color:#111;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.green{background:var(--ok);color:#fff}.btn.red{background:var(--bad);color:#fff}
+.btn.sm{width:auto;min-height:44px;padding:8px 14px;margin:0;font-size:.95rem}
+.btn:disabled{opacity:.5}
+.err{color:#ff8a82;font-weight:700;min-height:1.3em;margin:8px 0 0}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900}
+.stats b{font-size:1.6rem}
+.bar{height:10px;border-radius:99px;background:#2a2f3a;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f9d55,#5be08f);transition:width .4s}
+.tools{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.res{border-radius:20px;overflow:hidden;margin-bottom:12px;border:2px solid var(--line);background:var(--card)}
+.res .hd{padding:16px 16px 14px;font-weight:900;font-size:1.35rem;text-align:center}
+.res.ok{border-color:var(--ok)}.res.ok .hd{background:var(--ok)}
+.res.full{border-color:var(--warn)}.res.full .hd{background:var(--warn);color:#111}
+.res.unpaid{border-color:var(--warn)}.res.unpaid .hd{background:var(--warn);color:#111}
+.res.bad{border-color:var(--bad)}.res.bad .hd{background:var(--bad)}
+.res .bd{padding:14px 16px 16px}
+.nm{font-size:1.6rem;font-weight:900;word-break:break-word}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.mut{color:var(--mut)}
+.step{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 2px}
+.step button{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--line);background:#0f1218;color:var(--ink);font-size:1.8rem;font-weight:900}
+.step span{font-size:2.2rem;font-weight:900;min-width:52px;text-align:center}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;min-height:56px;cursor:pointer}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:900;margin-left:6px}
+.tag.valid{background:#173f2a;color:#6be39b}.tag.full{background:#4a3410;color:#ffc766}.tag.unpaid{background:#4a3410;color:#ffc766}.tag.bad{background:#4a1b18;color:#ff8a82}
+video{width:100%;border-radius:16px;background:#000;max-height:46vh;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:11px 18px;border-radius:12px;font-weight:800;z-index:9}
+.recent{font-size:.9rem;color:var(--mut)}.recent div{padding:3px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <img src="../logo.png" alt="White Party" width="900" height="631">
+    <button class="btn ghost sm hide" id="logout" type="button">Quitter</button>
+  </div>
+
+  <section id="login" class="card hide" aria-labelledby="lt">
+    <h1 id="lt">Contrôle à l’entrée</h1>
+    <form id="lf">
+      <label for="pw">Mot de passe porte</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p class="err" id="le" role="alert"></p>
+      <button class="btn" id="lb" type="submit">Ouvrir</button>
+    </form>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="card">
+      <div class="stats"><span>Entrés</span><span><b id="stIn">0</b> / <b id="stEx">0</b></span></div>
+      <div class="bar"><i id="stBar" style="width:0%"></i></div>
+    </div>
+    <div class="card">
+      <div class="tools">
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Nom, téléphone, WP-0022 ou code" aria-label="Rechercher un ticket">
+        <button class="btn sm" id="go" type="button">OK</button>
+      </div>
+      <button class="btn ghost hide" id="scan" type="button">📷 Scanner un QR code</button>
+      <div id="cam" class="hide" style="margin-top:10px"><video id="vid" playsinline muted></video><button class="btn red" id="stopcam" type="button">Arrêter la caméra</button></div>
+      <p class="mut" style="margin:10px 0 0;font-size:.9rem">Astuce : l’appareil photo du téléphone peut aussi scanner le QR code et ouvrir cette page directement.</p>
+    </div>
+    <div id="out"></div>
+    <div class="card"><h1>Dernières entrées</h1><div class="recent" id="recent">—</div></div>
+  </section>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var cur=null,pick=1,stream=null,scanTimer=null,busy=false,actx=null;
+
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+function fcfa(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.add("hide")},2200);}
+function hhmm(s){try{return new Date(s).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+function beep(good){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var seq=good?[[880,0.12]]:[[220,0.18],[180,0.22]],t=actx.currentTime;
+    seq.forEach(function(n){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=n[0];o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.18,t);o.start(t);o.stop(t+n[1]);t+=n[1]+0.05;});
+  }catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(good?[120]:[250,120,250]);}catch(e){}
+}
+function api(a,opt,qs){
+  opt=opt||{};
+  return fetch("/api/door?a="+a+(qs||""),{method:opt.method||"GET",credentials:"same-origin",
+    headers:{"Content-Type":"application/json","X-Door":"1"},body:opt.body?JSON.stringify(opt.body):undefined})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||"Erreur");e.status=r.status;e.data=j;throw e;}return j;});});
+}
+function show(w){$("login").classList.toggle("hide",w!=="login");$("app").classList.toggle("hide",w!=="app");$("logout").classList.toggle("hide",w!=="app");if(w==="login")setTimeout(function(){$("pw").focus()},50);}
+
+function stats(){
+  return api("stats").then(function(s){
+    $("stIn").textContent=s.entered;$("stEx").textContent=s.expected;
+    $("stBar").style.width=(s.expected?Math.min(100,Math.round(s.entered/s.expected*100)):0)+"%";
+    var r=$("recent");r.textContent="";
+    if(!s.recent||!s.recent.length){r.textContent="Aucune entrée pour le moment.";return;}
+    s.recent.forEach(function(x){r.appendChild(el("div",null,hhmm(x.at)+" · "+x.name+" · "+(x.delta>0?"+"+x.delta:"−"+Math.abs(x.delta))));});
+  }).catch(function(e){if(e.status===401)show("login");});
+}
+
+/* ----- fiche ----- */
+function card(v,msg){
+  cur=v;var out=$("out");out.textContent="";
+  var cls={valid:"ok",full:"full",unpaid:"unpaid",cancelled:"bad",no:"bad"}[v.state]||"bad";
+  var title={valid:"✅ TICKET VALIDE",full:"⛔ DÉJÀ ENTRÉ",unpaid:"💰 PAIEMENT NON VALIDÉ",cancelled:"❌ RÉSERVATION ANNULÉE",no:"❌ NE VIENT PAS"}[v.state];
+  var box=el("div","res "+cls);box.appendChild(el("div","hd",msg||title));
+  var bd=el("div","bd");
+  bd.appendChild(el("div","nm",v.name));
+  bd.appendChild(el("div","mut",v.ref+" · "+v.phone_masked));
+  function ln(a,b){var d=el("div","line");d.appendChild(el("span","mut",a));d.appendChild(el("b",null,b));bd.appendChild(d);}
+  var tk=[];if(v.qty_fille)tk.push(v.qty_fille+" fille");if(v.qty_garcon)tk.push(v.qty_garcon+" garçon");
+  ln("Tickets",tk.join(" + ")+" ("+v.people+" pers.)");
+  if(v.state==="valid"||v.state==="full")ln("Déjà entrés",v.entered+" / "+v.people+(v.last_entry_at?" · "+hhmm(v.last_entry_at):""));
+  if(v.state==="unpaid")ln("Reste à régler",fcfa(v.total));
+  if(v.state==="valid"){
+    pick=v.remaining;
+    var st=el("div","step"),mn=el("button",null,"−"),nv=el("span",null,String(pick)),pl=el("button",null,"+");
+    mn.type=pl.type="button";mn.setAttribute("aria-label","Moins");pl.setAttribute("aria-label","Plus");
+    mn.addEventListener("click",function(){if(pick>1){pick--;nv.textContent=pick;go.textContent="Faire entrer "+pick+" personne"+(pick>1?"s":"");}});
+    pl.addEventListener("click",function(){if(pick<v.remaining){pick++;nv.textContent=pick;go.textContent="Faire entrer "+pick+" personne"+(pick>1?"s":"");}});
+    st.appendChild(mn);st.appendChild(nv);st.appendChild(pl);bd.appendChild(st);
+    var go=el("button","btn green","Faire entrer "+pick+" personne"+(pick>1?"s":""));go.type="button";
+    go.addEventListener("click",function(){act("enter",v.id,pick,go);});bd.appendChild(go);
+  }
+  if(v.state==="unpaid")bd.appendChild(el("p","mut","Orientez cette personne vers la caisse : elle ne peut pas entrer avant validation du paiement."));
+  if((v.state==="valid"||v.state==="full")&&v.entered>0){
+    var un=el("button","btn ghost","↩ Annuler 1 entrée (erreur)");un.type="button";
+    un.addEventListener("click",function(){if(confirm("Annuler 1 entrée pour "+v.name+" ?"))act("undo",v.id,1,un);});bd.appendChild(un);
+  }
+  box.appendChild(bd);out.appendChild(box);
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function act(a,id,n,btn){
+  if(busy)return;busy=true;btn.disabled=true;
+  api(a,{method:"POST",body:{id:id,n:n}}).then(function(j){
+    beep(true);card(j.row,a==="enter"?"✅ ENTRÉE ENREGISTRÉE ("+j.row.entered+"/"+j.row.people+")":"↩ Entrée annulée ("+j.row.entered+"/"+j.row.people+")");stats();
+  }).catch(function(e){
+    if(e.status===401){show("login");return;}
+    beep(false);toast(e.message);if(e.data&&e.data.row)card(e.data.row);
+  }).then(function(){busy=false;});
+}
+
+/* ----- recherche ----- */
+function lookup(qs){
+  return api("lookup",{},qs).then(function(j){
+    var out=$("out");out.textContent="";
+    if(!j.results.length){beep(false);var b=el("div","res bad");b.appendChild(el("div","hd","❌ AUCUN RÉSULTAT"));out.appendChild(b);return;}
+    if(j.results.length===1){var v=j.results[0];beep(v.state==="valid");card(v);return;}
+    var ul=el("ul","list");
+    j.results.forEach(function(v){var li=el("li");var b=el("button");b.type="button";
+      var t=el("div");t.appendChild(el("b",null,v.name));
+      var tg=el("span","tag "+(v.state==="valid"?"valid":v.state==="full"?"full":v.state==="unpaid"?"unpaid":"bad"),{valid:"valide",full:"déjà entré",unpaid:"non payé",cancelled:"annulé",no:"absent"}[v.state]);t.appendChild(tg);
+      b.appendChild(t);b.appendChild(el("div","mut",v.ref+" · "+v.people+" pers. · "+v.phone_masked));
+      b.addEventListener("click",function(){card(v);});li.appendChild(b);ul.appendChild(li);});
+    out.appendChild(ul);
+  }).catch(function(e){
+    if(e.status===401){show("login");return;}
+    beep(false);var out=$("out");out.textContent="";var b=el("div","res bad");b.appendChild(el("div","hd","❌ "+e.message));out.appendChild(b);
+  });
+}
+function runQuery(){var q=$("q").value.trim();if(q.length<2)return;lookup("&q="+encodeURIComponent(q));}
+$("go").addEventListener("click",runQuery);
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter")runQuery();});
+
+/* ----- caméra (si le navigateur sait lire les QR codes) ----- */
+function codeFrom(raw){
+  var m=/[?&]c=([^&\s]+)/.exec(raw);if(m)return decodeURIComponent(m[1]);
+  return /^\d{1,9}\.[A-Z2-9]{6}$/i.test(raw.trim())?raw.trim():"";
+}
+function stopCam(){clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}$("cam").classList.add("hide");}
+function startCam(){
+  var det;try{det=new BarcodeDetector({formats:["qr_code"]});}catch(e){toast("Scan caméra indisponible ici : utilisez l’appareil photo du téléphone");return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){
+    stream=s;var v=$("vid");v.srcObject=s;v.play();$("cam").classList.remove("hide");
+    scanTimer=setInterval(function(){
+      if(busy||v.readyState<2)return;
+      det.detect(v).then(function(r){
+        if(!r.length)return;var c=codeFrom(r[0].rawValue||"");
+        if(c){stopCam();$("q").value="";lookup("&c="+encodeURIComponent(c));}
+      }).catch(function(){});
+    },300);
+  }).catch(function(){toast("Caméra refusée ou indisponible");});
+}
+$("scan").addEventListener("click",startCam);$("stopcam").addEventListener("click",stopCam);
+if("BarcodeDetector" in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("scan").classList.remove("hide");
+
+/* ----- connexion ----- */
+$("lf").addEventListener("submit",function(e){
+  e.preventDefault();$("le").textContent="";$("lb").disabled=true;
+  api("login",{method:"POST",body:{password:$("pw").value}}).then(function(){$("pw").value="";return start();})
+  .catch(function(er){$("le").textContent=er.message||"Échec";}).then(function(){$("lb").disabled=false;});
+});
+$("logout").addEventListener("click",function(){stopCam();api("logout",{method:"POST",body:{}}).catch(function(){}).then(function(){show("login");});});
+
+function start(){
+  show("app");stats();
+  var c=new URLSearchParams(location.search).get("c");
+  if(c){history.replaceState(null,"",location.pathname);lookup("&c="+encodeURIComponent(c));}
+}
+setInterval(function(){if(!document.hidden&&!$("app").classList.contains("hide"))stats();},30000);
+api("me").then(start).catch(function(e){
+  if(e.status===503){show("login");$("le").textContent=e.message;$("lb").disabled=true;}else show("login");
+});
+})();
+</script>
+</body>
+</html>

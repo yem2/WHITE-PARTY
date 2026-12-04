@@ -3,11 +3,17 @@
 Fichiers à glisser à la racine de yem2/WHITE-PARTY (remplacer l'existant) :
 - index.html, logo.png, logo.webp  → site
 - mon-ticket/index.html            → espace invité   (/mon-ticket/)
+- porte/index.html                 → CONTRÔLE À L'ENTRÉE (/porte/)
+- qr.js                            → générateur de QR code (sans dépendance)
 - admin/index.html                 → tableau de bord (/admin/)
-- api/ (rsvp, admin, cron, _db, _ticket, _wa)  → serveur
+- api/ (rsvp, admin, door, cron, _db, _ticket, _wa)  → serveur
 - vercel.json                      → durée max des fonctions + cron quotidien de secours
 - .github/workflows/rappels.yml    → tâche toutes les 15 min (voir plus bas)
 - db/*.sql                         → pour information : DÉJÀ appliqués à la base Neon
+
+⚠️ Envoyer TOUS les fichiers (surtout qr.js, le dossier porte/ et api/door.js) : sans eux, le ticket n'affiche
+que le code à 6 caractères, sans QR code.
+Vérification après déploiement : ouvrir /qr.js (doit afficher du code) et /porte/ (doit afficher la connexion).
 Le dossier staff/ est déjà à la racine. Supprimer le dossier src/ s'il existe encore.
 
 ## Variables Vercel (projet white-party-rsvp → Settings → Environment Variables)
@@ -16,6 +22,8 @@ Le dossier staff/ est déjà à la racine. Supprimer le dossier src/ s'il existe
 - GREEN_API_ID, GREEN_API_TOKEN, GREEN_API_URL  → mêmes valeurs que dans Location-Maison / OCTOPLUS
   (console Green API → votre instance). Sans elles : aucune notification, tout le reste fonctionne.
 - CRON_SECRET     texte aléatoire long (protège /api/cron)
+- DOOR_PASSWORD   (recommandé) mot de passe donné aux personnes de l'accueil : il ne donne accès QU'AU contrôle d'entrée
+  (le mot de passe admin fonctionne aussi à la porte)
 Puis Redeploy.
 
 ## Rappels automatiques toutes les 15 minutes (GitHub Actions)
@@ -38,3 +46,17 @@ Admin → Réglages → « Notifications WhatsApp » : état de la connexion + m
 Green API passe par un numéro WhatsApp ordinaire : à utiliser uniquement pour ces messages transactionnels
 (personnes qui viennent de réserver), jamais en envoi de masse, pour ne pas risquer le blocage du numéro.
 Vérifier dans la console Green API que votre formule autorise assez de contacts.
+
+## Contrôle à l'entrée (/porte/)
+- Le ticket validé affiche un QR code (et un code à 6 caractères). Le QR contient le lien /porte/?c=...
+- L'accueil se connecte avec DOOR_PASSWORD, puis : scanner avec l'appareil photo du téléphone (la page s'ouvre
+  toute seule sur la fiche), ou bouton « Scanner » (Chrome Android), ou recherche par nom / téléphone / WP-0022 / code.
+- Écrans : ✅ valide (choisir combien de personnes entrent), ⛔ déjà entré, 💰 paiement non validé (vers la caisse),
+  ❌ annulé, ❌ QR faux. Un ticket de 3 personnes peut entrer en plusieurs fois ; jamais plus que le nombre de tickets,
+  même si deux téléphones scannent en même temps. « Annuler 1 entrée » corrige une erreur. Historique conservé.
+- Admin : compteur « Entrés à la porte » et nombre d'entrés par réservation.
+
+## Numéros de dépôt avec nom du titulaire
+Admin → Réglages : pour Orange Money et MTN MoMo, saisir le numéro ET le nom du titulaire du compte.
+Ils s'affichent ensemble sur l'écran de réservation, sur « Mon ticket » et dans les messages WhatsApp,
+avec le rappel « Vérifiez que le nom du compte correspond avant d'envoyer ».

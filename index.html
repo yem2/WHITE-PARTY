@@ -57,7 +57,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(17,19,24,.22);bor
 .seg input:checked+label{background:#15171c;color:#fff;border-color:#15171c}
 .seg input:focus-visible+label{outline:3px solid rgba(17,19,24,.3);outline-offset:2px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pay{margin:12px auto;max-width:340px;text-align:left;background:#fff8e8;border:1.5px solid #f0d9a0;border-radius:14px;padding:12px 14px}.pay p{margin:6px 0;color:#2a2e38;font-size:.95rem}.pay .pn{display:flex;justify-content:space-between;gap:10px;font-weight:900;padding:3px 0}.pay .wabtn{margin-top:8px}
+.pay{margin:12px auto;max-width:340px;text-align:left;background:#fff8e8;border:1.5px solid #f0d9a0;border-radius:14px;padding:12px 14px}.pay p{margin:6px 0;color:#2a2e38;font-size:.95rem}.pay .pn{display:flex;justify-content:space-between;gap:10px;font-weight:900;padding:3px 0}.pay .wabtn{margin-top:8px}.pay .pnn{font-size:.88rem;color:#5b6170;margin:-2px 0 6px}.pay .pnw{font-size:.88rem;font-weight:800}
 .myt{display:block;margin:12px auto 0;max-width:340px;text-align:center;background:#15171c;color:#fff;border-radius:14px;padding:14px;font-weight:900;text-decoration:none}.tt{display:block;width:fit-content;margin:8px auto 0;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid #cfd3dd;font-weight:800;color:#15171c;text-decoration:none;font-size:.9rem}
 .note24{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fff8e8;border:1px solid #f0d9a0;color:#2a2e38;font-size:.9rem}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -434,10 +434,11 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
         var p1=document.createElement("p"),st=document.createElement("strong");
         st.textContent="Payez dans les 24 h"+(when&&!isNaN(when)?" (avant le "+when.toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+")":"");
         p1.append(st,document.createTextNode(" sinon votre réservation est annulée automatiquement et vos tickets sont libérés."));box.append(p1);
-        var nums=[];if(pay.orange)nums.push(["Orange Money",pay.orange]);if(pay.mtn)nums.push(["MTN MoMo",pay.mtn]);
+        var nums=[];if(pay.orange)nums.push(["Orange Money",pay.orange,pay.orange_name||""]);if(pay.mtn)nums.push(["MTN MoMo",pay.mtn,pay.mtn_name||""]);
         var p2=document.createElement("p");
         p2.textContent=nums.length?"Envoyez "+fmt(data.total)+" FCFA au :":"Les organisateurs vous communiquent le numéro de paiement sur WhatsApp.";box.append(p2);
-        nums.forEach(function(n){var d=document.createElement("div");d.className="pn";var a=document.createElement("span"),b=document.createElement("span");a.textContent=n[0];b.textContent=n[1];d.append(a,b);box.append(d);});
+        nums.forEach(function(n){var d=document.createElement("div");d.className="pn";var a=document.createElement("span"),b=document.createElement("span");a.textContent=n[0];b.textContent=n[1];d.append(a,b);box.append(d);if(n[2]){var nm=document.createElement("div");nm.className="pnn";nm.textContent="Compte au nom de : "+n[2];box.append(nm);}});
+        if(nums.length){var wn=document.createElement("p");wn.className="pnw";wn.textContent="⚠️ Vérifiez que le nom du compte correspond avant d’envoyer.";box.append(wn);}
         var p3=document.createElement("p");
         p3.textContent="Ensuite, envoyez la capture du paiement avec votre référence "+data.ref+" aux organisateurs sur WhatsApp. Votre place est confirmée quand ils valident votre paiement.";box.append(p3);
         var dg=String(pay.whatsapp||"").replace(/\D/g,"");

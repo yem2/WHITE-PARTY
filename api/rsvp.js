@@ -78,7 +78,7 @@ SELECT up.id, up.status, up.qty_fille, up.qty_garcon, up.hold_until, chk.ok, chk
 FROM chk LEFT JOIN up ON true`;
 
 /* Vue « Mon ticket » (aucune donnée sensible : téléphone masqué) */
-const TICKET_SQL = 'SELECT id, name, phone, status, qty_fille, qty_garcon, paid, hold_until FROM rsvps WHERE id = $1::bigint';
+const TICKET_SQL = 'SELECT id, name, phone, status, qty_fille, qty_garcon, paid, hold_until, entered FROM rsvps WHERE id = $1::bigint';
 function parseTs(v) { return v ? new Date(String(v).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')) : null; }
 async function ticketView(row) {
   const info = await readInfo();
@@ -95,6 +95,8 @@ async function ticketView(row) {
     total: qf * info.price_fille + qg * info.price_garcon,
     expires_at: state === 'pending' && hold ? hold.toISOString() : null,
     code: state === 'validated' ? codeFor(id, phone) : null,
+    qr: state === 'validated' ? id + '.' + codeFor(id, phone) : null,
+    people: qf + qg, entered: toInt(row.entered),
     pay: info.pay, now: new Date().toISOString()
   };
 }

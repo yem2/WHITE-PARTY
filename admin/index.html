@@ -87,6 +87,7 @@ a.wa{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
   </section>
 
   <section id="app" class="hide">
+    <a class="btn ghost" href="../porte/" style="margin:0 0 12px;text-decoration:none">🚪 Ouvrir le contrôle à l’entrée</a>
     <div class="stats" id="stats"></div>
     <div class="card bars" id="bars"></div>
     <div class="tabs" role="tablist"><button class="tab" id="tabR" role="tab" aria-selected="true" type="button">Réservations</button><button class="tab" id="tabS" role="tab" aria-selected="false" type="button">Réglages</button></div>
@@ -153,7 +154,7 @@ function stats(){
   var f=0,g=0,exp=0,got=0,tpaid=0;
   yes.forEach(function(r){f+=r.qty_fille;g+=r.qty_garcon;var a=amount(r);exp+=a;if(r.paid){got+=a;tpaid++;}});
   var items=[["Réservations actives",yes.length],["Tickets vendus",f+g+" ("+f+" F · "+g+" G)"],
-    ["Encaissé",fcfa(got)],["Reste à encaisser",fcfa(exp-got)],["Expirent sous 6 h",rows.filter(function(r){var m=remaining(r);return m!==null&&m>0&&m<6*3600000;}).length]];
+    ["Encaissé",fcfa(got)],["Reste à encaisser",fcfa(exp-got)],["Entrés à la porte",rows.reduce(function(n,r){return n+(r.status==="yes"&&r.paid?(r.entered||0):0);},0)+" / "+rows.reduce(function(n,r){return n+(r.status==="yes"&&r.paid?r.qty_fille+r.qty_garcon:0);},0)],["Expirent sous 6 h",rows.filter(function(r){var m=remaining(r);return m!==null&&m>0&&m<6*3600000;}).length]];
   var box=$("stats");box.textContent="";
   items.forEach(function(it){
     var d=document.createElement("div");d.className="st";
@@ -213,8 +214,8 @@ function waLink(r,reminder){
   else if(reminder){
     var left=remaining(r),first=(r.name||"").split(" ")[0];
     var pay="";
-    if(settings&&settings.pay_orange)pay+=" Orange Money au "+settings.pay_orange;
-    if(settings&&settings.pay_mtn)pay+=(pay?" ou":"")+" MTN MoMo au "+settings.pay_mtn;
+    if(settings&&settings.pay_orange)pay+=" Orange Money au "+settings.pay_orange+(settings.pay_orange_name?" (au nom de "+settings.pay_orange_name+")":"");
+    if(settings&&settings.pay_mtn)pay+=(pay?" ou":"")+" MTN MoMo au "+settings.pay_mtn+(settings.pay_mtn_name?" (au nom de "+settings.pay_mtn_name+")":"");
     txt="Bonjour "+first+", votre réservation White Party (réf. "+refOf(r)+") : "+r.qty_fille+" ticket(s) fille, "+r.qty_garcon+" ticket(s) garçon = "+fcfa(amount(r))+"."+
       " Merci de payer"+(pay?" par"+pay:"")+" dans les "+fmtLeft(left>0?left:0)+" qui restent, puis d’envoyer la capture du paiement ici."+
       " Passé ce délai, la réservation sera annulée automatiquement.";
@@ -244,7 +245,7 @@ function list(){
     li.appendChild(m);
     var ms=remaining(r);
     if(ms!==null){li.appendChild(el("div","hold"+(ms<=0?" late":""),ms<=0?"⏳ Délai de 24 h dépassé : sera annulée":"⏳ À payer sous "+fmtLeft(ms)));}
-    if(r.status==="yes"&&r.paid&&r.code){var cb=el("div","meta");cb.appendChild(document.createTextNode("Code d’entrée : "));cb.appendChild(el("span","codebox",r.code));li.appendChild(cb);}
+    if(r.status==="yes"&&r.paid&&r.code){var cb=el("div","meta");cb.appendChild(document.createTextNode("Code d’entrée : "));cb.appendChild(el("span","codebox",r.code));cb.appendChild(el("span",null,"🚪 Entrés : "+(r.entered||0)+" / "+(r.qty_fille+r.qty_garcon)));li.appendChild(cb);}
     if(r.wa){var wl=el("div","meta");var okk=r.wa.ok===true,bad=r.wa.ok===false;
       wl.appendChild(el("span",null,(okk?"💬 ✓ ":bad?"💬 ⚠ ":"💬 … ")+(WA_KIND[r.wa.kind]||"message")+(okk?" envoyé(e)":bad?" non envoyé(e) : "+(r.wa.detail||"erreur"):" en cours")+" · "+when(r.wa.created_at)));
       li.appendChild(wl);}
@@ -325,19 +326,21 @@ function settingsBox(){
   field("s_cap","Capacité totale (0 = aucune limite)",settings.capacity);
   field("s_prf","Prix fille (FCFA)",settings.price_fille);
   field("s_prg","Prix garçon (FCFA)",settings.price_garcon);
-  function tfield(id,label,val){var w=el("div");var l=el("label",null,label);l.setAttribute("for",id);l.style.fontSize=".85rem";var i=document.createElement("input");i.type="tel";i.id=id;i.value=val||"";i.maxLength=20;i.style.cssText="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px";w.appendChild(l);w.appendChild(i);g.appendChild(w);}
+  function tfield(id,label,val){var w=el("div");var l=el("label",null,label);l.setAttribute("for",id);l.style.fontSize=".85rem";var i=document.createElement("input");i.type=(/^s_(on|mn)$/.test(id)?"text":"tel");i.id=id;i.value=val||"";i.maxLength=(/^s_(on|mn)$/.test(id)?60:20);i.style.cssText="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px";w.appendChild(l);w.appendChild(i);g.appendChild(w);}
   tfield("s_po","Numéro Orange Money (paiement)",settings.pay_orange);
+  tfield("s_on","Nom du titulaire Orange Money",settings.pay_orange_name);
   tfield("s_pm","Numéro MTN MoMo (paiement)",settings.pay_mtn);
+  tfield("s_mn","Nom du titulaire MTN MoMo",settings.pay_mtn_name);
   tfield("s_wa","WhatsApp organisateurs (preuves)",settings.wa_number);
   b.appendChild(g);
   b.appendChild(el("div","left","Restant : "+settings.left_fille+" filles · "+settings.left_garcon+" garçons · "+settings.left_total+" au total"));
   var save=el("button","btn","Enregistrer les réglages");save.type="button";save.style.width="100%";
   save.addEventListener("click",function(){
-    var body={open:$("s_open").checked,places_fille:+$("s_pf").value,places_garcon:+$("s_pg").value,capacity:+$("s_cap").value,price_fille:+$("s_prf").value,price_garcon:+$("s_prg").value,pay_orange:$("s_po").value,pay_mtn:$("s_pm").value,wa_number:$("s_wa").value};
+    var body={open:$("s_open").checked,places_fille:+$("s_pf").value,places_garcon:+$("s_pg").value,capacity:+$("s_cap").value,price_fille:+$("s_prf").value,price_garcon:+$("s_prg").value,pay_orange:$("s_po").value,pay_mtn:$("s_pm").value,wa_number:$("s_wa").value,pay_orange_name:$("s_on").value,pay_mtn_name:$("s_mn").value};
     if(!confirm("Enregistrer ces réglages ? Ils s’appliquent immédiatement sur le site."))return;
     save.disabled=true;
     api("settings","POST",body).then(function(j){
-      var i=j.info;settings={places_fille:i.places_fille,places_garcon:i.places_garcon,capacity:i.capacity,open:i.open,price_fille:i.price_fille,price_garcon:i.price_garcon,left_fille:i.left_fille,left_garcon:i.left_garcon,left_total:i.left_total,pay_orange:i.pay.orange,pay_mtn:i.pay.mtn,wa_number:i.pay.whatsapp};
+      var i=j.info;settings={places_fille:i.places_fille,places_garcon:i.places_garcon,capacity:i.capacity,open:i.open,price_fille:i.price_fille,price_garcon:i.price_garcon,left_fille:i.left_fille,left_garcon:i.left_garcon,left_total:i.left_total,pay_orange:i.pay.orange,pay_mtn:i.pay.mtn,wa_number:i.pay.whatsapp,pay_orange_name:i.pay.orange_name,pay_mtn_name:i.pay.mtn_name};
       PF=settings.price_fille;PG=settings.price_garcon;toast("Réglages enregistrés");render();
     }).catch(function(e){if(e.status===401){show("login");return;}toast(e.message||"Échec");}).then(function(){save.disabled=false;});
   });
