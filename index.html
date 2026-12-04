@@ -424,7 +424,7 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
     var first=(data.name||"").split(" ")[0],rc=$("rc");rc.textContent="";
     if(data.status==="yes"){
       $("chk").textContent="✓";$("okT").textContent="Merci "+first+" ! Réservation enregistrée";
-      $("okP").textContent="Gardez votre référence : "+data.ref+". Dress code : tout en blanc.";
+      $("okP").textContent="Gardez votre référence : "+data.ref+". Dress code : tout en blanc."+(data.wa?" 📲 Un récapitulatif vient de vous être envoyé sur WhatsApp.":"");
       if(data.qf)line(rc,data.qf+" × ticket fille",fmt(data.qf*P.fille)+" FCFA");
       if(data.qg)line(rc,data.qg+" × ticket garçon",fmt(data.qg*P.garcon)+" FCFA");
       line(rc,"Total à régler",fmt(data.total)+" FCFA","t");line(rc,"Référence",data.ref);
@@ -482,7 +482,7 @@ dialog#lb{border:0;padding:0;background:transparent;width:min(92vw,480px);max-he
       .then(function(x){
         if(!x.ok){err.textContent=(x.j&&x.j.error)||"Une erreur est survenue, réessayez.";if(x.j&&x.j.info){INFO=x.j.info;applyInfo();}return;}
         try{localStorage.setItem("wp_last",JSON.stringify({name:d.name,phone:d.phone}));}catch(e){}
-        show(true,{name:d.name,status:d.status,qf:d.qty_fille,qg:d.qty_garcon,total:x.j.total||0,ref:x.j.ref||"",expires:x.j.expires_at||"",pay:x.j.pay||{},id:x.j.id,token:x.j.token||""});
+        show(true,{name:d.name,status:d.status,qf:d.qty_fille,qg:d.qty_garcon,total:x.j.total||0,ref:x.j.ref||"",expires:x.j.expires_at||"",pay:x.j.pay||{},id:x.j.id,token:x.j.token||"",wa:!!x.j.wa_sent});
         window.scrollTo({top:$("card").offsetTop-10,behavior:"smooth"});
       })
       .catch(function(){err.textContent="Connexion impossible, vérifiez votre réseau et réessayez.";})

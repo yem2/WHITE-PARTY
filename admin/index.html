@@ -102,7 +102,7 @@ a.wa{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <p class="err" id="ae" role="alert"></p>
     <ul class="list" id="list"></ul>
     </div>
-    <div id="paneS" class="hide"><div class="card hide" id="set"></div></div>
+    <div id="paneS" class="hide"><div class="card hide" id="set"></div><div class="card" id="waBox" style="margin-top:14px"></div></div>
   </section>
 </main>
 <div class="toast hide" id="toast" role="status"></div>
@@ -111,7 +111,7 @@ a.wa{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)};
-var rows=[],settings=null,filter="all",busy={};
+var rows=[],settings=null,filter="all",busy={},waInfo=null;
 setInterval(function(){if(!document.hidden&&!$("app").classList.contains("hide")&&!Object.keys(busy).length&&!document.activeElement.matches("input"))load(true);},30000);
 var PF=5000,PG=10000;
 
@@ -141,7 +141,7 @@ function load(quiet){
     if(quiet&&fresh)toast(fresh+" nouvelle(s) réservation(s)");
     rows=j.rows||[];settings=j.settings||null;
     if(settings){PF=settings.price_fille||PF;PG=settings.price_garcon||PG;}
-    show("app");render();
+    show("app");render();if(!waInfo)waCheck();
   }).catch(function(e){
     if(e.status===401){show("login");}
     else{show("app");$("ae").textContent=e.message;}
@@ -245,6 +245,9 @@ function list(){
     var ms=remaining(r);
     if(ms!==null){li.appendChild(el("div","hold"+(ms<=0?" late":""),ms<=0?"⏳ Délai de 24 h dépassé : sera annulée":"⏳ À payer sous "+fmtLeft(ms)));}
     if(r.status==="yes"&&r.paid&&r.code){var cb=el("div","meta");cb.appendChild(document.createTextNode("Code d’entrée : "));cb.appendChild(el("span","codebox",r.code));li.appendChild(cb);}
+    if(r.wa){var wl=el("div","meta");var okk=r.wa.ok===true,bad=r.wa.ok===false;
+      wl.appendChild(el("span",null,(okk?"💬 ✓ ":bad?"💬 ⚠ ":"💬 … ")+(WA_KIND[r.wa.kind]||"message")+(okk?" envoyé(e)":bad?" non envoyé(e) : "+(r.wa.detail||"erreur"):" en cours")+" · "+when(r.wa.created_at)));
+      li.appendChild(wl);}
     if(r.note)li.appendChild(el("div","note",r.note));
     var acts=el("div","acts");
     if(r.status==="yes"){
@@ -259,8 +262,16 @@ function list(){
       acts.appendChild(pb);
     }
     var digits=r.phone.replace(/\D/g,"");
-    if(digits.length>=8){
-      var rem=r.status==="yes"&&!r.paid,val=r.status==="yes"&&r.paid;
+    var rem=r.status==="yes"&&!r.paid,val=r.status==="yes"&&r.paid,failed=r.wa&&r.wa.ok===false;
+    if(waOn()&&r.status==="yes"){
+      var ab=el("button","btn sm"+(val?" ghost":" ghost"),val?"📲 Renvoyer le ticket":"📲 Relancer (WhatsApp)");ab.type="button";ab.disabled=!!busy[r.id];
+      ab.addEventListener("click",function(){
+        ab.disabled=true;
+        api("wa_send","POST",{id:r.id}).then(function(j){toast(j.ok?"Message WhatsApp envoyé ✓":"Échec : "+j.detail);return load(true);}).catch(function(e){toast(e.message||"Échec");ab.disabled=false;});
+      });
+      acts.appendChild(ab);
+    }
+    if(digits.length>=8&&(!waOn()||failed||r.status!=="yes")){
       var wa=el("a","btn sm wa"+(val?" go":" ghost"),rem?"Relancer sur WhatsApp":(val?"✉ Prévenir : ticket validé":"WhatsApp"));
       wa.href=waLink(r,val?"ticket":rem);wa.target="_blank";wa.rel="noopener noreferrer";acts.appendChild(wa);
     }
@@ -289,8 +300,10 @@ function list(){
 function mutate(a,body,okMsg){
   busy[body.id]=true;list();
   api(a,"POST",body).then(function(j){
-    for(var i=0;i<rows.length;i++)if(rows[i].id===j.row.id){rows[i]=j.row;break;}
-    toast(okMsg+(a==="paid"&&body.paid?" — prévenez l’invité (bouton vert)":""));
+    for(var i=0;i<rows.length;i++)if(rows[i].id===j.row.id){j.row.wa=j.wa_result?{kind:"validated",ok:j.wa_result.ok,detail:j.wa_result.detail,created_at:new Date().toISOString()}:rows[i].wa;rows[i]=j.row;break;}
+    var extra="";
+    if(a==="paid"&&body.paid){extra=!j.wa_result?"":(j.wa_result.ok?" — invité prévenu sur WhatsApp ✓":" — WhatsApp non envoyé ("+j.wa_result.detail+") : utilisez le bouton vert");}
+    toast(okMsg+extra);
   }).catch(function(e){
     if(e.status===401){show("login");return;}
     toast(e.message||"Échec");
@@ -348,7 +361,27 @@ function tab(which){
   $("paneR").classList.toggle("hide",which!=="R");$("paneS").classList.toggle("hide",which!=="S");
   $("tabR").setAttribute("aria-selected",which==="R");$("tabS").setAttribute("aria-selected",which==="S");
 }
-function render(){stats();bars();chips();list();settingsBox();}
+function waOn(){return !!(waInfo&&waInfo.configured&&waInfo.state==="authorized");}
+function waCheck(){return api("wa_status").then(function(x){waInfo=x;render();}).catch(function(){});}
+var WA_KIND={received:"confirmation de réservation",reminder:"rappel",validated:"ticket validé",expired:"annulation",manual:"relance"};
+function waBox(){
+  var b=$("waBox");b.textContent="";
+  b.appendChild(el("h2",null,"Notifications WhatsApp"));
+  var st=!waInfo?"Vérification…":!waInfo.configured?"Non configuré : ajoutez GREEN_API_ID, GREEN_API_TOKEN et GREEN_API_URL dans Vercel.":waInfo.state==="authorized"?"✓ Connecté"+(waInfo.number?" · numéro expéditeur "+waInfo.number:""):"⚠ Non connecté (état : "+waInfo.state+"). Reconnectez le numéro dans la console Green API.";
+  b.appendChild(el("div","left",st));
+  b.appendChild(el("p","mut","Messages automatiques : confirmation de réservation, rappel 6 h avant la fin du délai, ticket validé, annulation faute de paiement."));
+  var chk=el("button","btn ghost sm","Vérifier la connexion");chk.type="button";chk.addEventListener("click",function(){chk.disabled=true;waCheck().then(function(){chk.disabled=false;toast("État mis à jour");});});
+  b.appendChild(chk);
+  if(waOn()){
+    var w=el("div");w.style.marginTop="12px";
+    var l=el("label",null,"Envoyer un message test à :");l.setAttribute("for","wa_t");l.style.fontSize=".85rem";
+    var i=document.createElement("input");i.type="tel";i.id="wa_t";i.placeholder="+237 6 00 00 00 00";i.style.cssText="width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fafbfc;min-height:46px";
+    var go=el("button","btn sm","Envoyer le test");go.type="button";go.style.marginTop="8px";
+    go.addEventListener("click",function(){go.disabled=true;api("wa_test","POST",{phone:i.value}).then(function(j){toast(j.ok?"Test envoyé ✓":"Échec : "+j.detail);}).catch(function(e){toast(e.message||"Échec");}).then(function(){go.disabled=false;});});
+    w.appendChild(l);w.appendChild(i);w.appendChild(go);b.appendChild(w);
+  }
+}
+function render(){stats();bars();chips();list();settingsBox();waBox();}
 
 function csv(){
   function cell(v){

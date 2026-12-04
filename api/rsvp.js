@@ -6,8 +6,8 @@
  * Garde-fou anti-survente : verrou + contrôle des places dans la MÊME transaction.
  */
 const { tx, sql, toBool, toInt, readInfo, expireHolds } = require('./_db');
-const notify = require('./_notify');
 const { tokenFor, checkToken, codeFor, refOf, maskPhone, enabled: ticketsEnabled } = require('./_ticket');
+const { notify, withTimeout, msgReceived, siteUrl } = require('./_wa');
 
 const hits = new Map(); // limitation au mieux, par instance
 function send(res, code, obj) {
@@ -71,11 +71,6 @@ up AS (
       WHEN rsvps.status = 'yes' AND NOT rsvps.paid AND rsvps.hold_until > now() THEN rsvps.hold_until
       WHEN rsvps.status = 'yes' AND rsvps.paid AND rsvps.qty_fille = EXCLUDED.qty_fille AND rsvps.qty_garcon = EXCLUDED.qty_garcon THEN rsvps.hold_until
       ELSE now() + interval '24 hours' END,
-    reminded_at = CASE
-      WHEN EXCLUDED.status <> 'yes' THEN NULL
-      WHEN rsvps.status = 'yes' AND NOT rsvps.paid AND rsvps.hold_until > now() THEN rsvps.reminded_at
-      WHEN rsvps.status = 'yes' AND rsvps.paid AND rsvps.qty_fille = EXCLUDED.qty_fille AND rsvps.qty_garcon = EXCLUDED.qty_garcon THEN rsvps.reminded_at
-      ELSE NULL END,
     updated_at = now()
   RETURNING id, status, qty_fille, qty_garcon, hold_until
 )
@@ -184,14 +179,17 @@ module.exports = async function handler(req, res) {
     const id = toInt(row.id);
     const total = status === 'yes' ? qf * toInt(row.price_fille) + qg * toInt(row.price_garcon) : 0;
     const info = await readInfo();
-    const isNew = row.hold_until && Math.abs(Date.now() - new Date(String(row.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).getTime() - 24 * 3600 * 1000) < 15000;
-    if (status === 'yes' && isNew) {
-      const host = req.headers['x-forwarded-host'] || req.headers.host;
-      await notify.reservation({ name, phone, ref: refOf(id), total, pay: info.pay,
-        link: 'https://' + host + '/mon-ticket/?r=' + id + '&t=' + tokenFor(id, phone) });
+    let waSent = false;
+    if (status === 'yes') {
+      try {
+        const d = { id, name, phone, qf, qg, total, hold: parseTs(row.hold_until), pay: info.pay, base: siteUrl(req) };
+        const hk = d.hold ? d.hold.toISOString() : '';
+        const sent = await withTimeout(notify('received', hk + ':' + qf + ':' + qg, d, msgReceived(d)), 5500);
+        waSent = !!(sent && sent.ok && !sent.skipped);
+      } catch (e) { waSent = false; } // un échec WhatsApp ne bloque jamais la réservation
     }
     return send(res, 200, {
-      ok: true, total, ref: 'WP-' + String(id).padStart(4, '0'),
+      ok: true, total, ref: 'WP-' + String(id).padStart(4, '0'), wa_sent: waSent,
       id, token: tokenFor(id, phone),
       expires_at: status === 'yes' && row.hold_until ? new Date(String(row.hold_until).replace(' ', 'T').replace(/\+00(:00)?$/, 'Z')).toISOString() : null,
       pay: info.pay
